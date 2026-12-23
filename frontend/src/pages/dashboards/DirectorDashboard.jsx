@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import AlertBanner from "../../components/AlertBanner";
+import CollectionDonut from "../../components/CollectionDonut";
 import ProgressBar from "../../components/ProgressBar";
 import StatCard from "../../components/StatCard";
 import StatusBadge from "../../components/StatusBadge";
@@ -73,10 +74,14 @@ export default function DirectorDashboard() {
       <div className="grid-2">
         <div className="card">
           <div className="card-header">
-            <h2 className="card-title">Enquiry Pipeline Distribution</h2>
+            <h2 className="card-title">Fee Collection Overview</h2>
           </div>
           <div className="card-body">
-            <ProgressBar items={data.status_breakdown} color="var(--primary)" />
+            <CollectionDonut
+              totalValue={data.confirmed_admission_value}
+              collected={data.total_collected_payments}
+              outstanding={data.outstanding_fees}
+            />
           </div>
         </div>
         <div className="card">
@@ -86,6 +91,15 @@ export default function DirectorDashboard() {
           <div className="card-body">
             <ProgressBar items={data.source_breakdown} color="var(--purple)" />
           </div>
+        </div>
+      </div>
+
+      <div className="card" style={{ marginBottom: 20 }}>
+        <div className="card-header">
+          <h2 className="card-title">Enquiry Pipeline Distribution</h2>
+        </div>
+        <div className="card-body">
+          <ProgressBar items={data.status_breakdown} color="var(--primary)" />
         </div>
       </div>
 

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import AlertBanner from "../../components/AlertBanner";
+import CollectionDonut from "../../components/CollectionDonut";
+import ReceiptModal from "../../components/ReceiptModal";
 import StatCard from "../../components/StatCard";
 import { dashboardAPI } from "../../services/endpoints";
 import { formatDate, formatINR, getApiErrorMessage } from "../../utils/formatters";
@@ -8,6 +10,7 @@ import { formatDate, formatINR, getApiErrorMessage } from "../../utils/formatter
 export default function AccountsDashboard() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
+  const [receiptPayment, setReceiptPayment] = useState(null);
 
   useEffect(() => {
     dashboardAPI
@@ -59,10 +62,29 @@ export default function AccountsDashboard() {
         />
       </div>
 
-      <div className="stats-grid">
-        <StatCard label="Unpaid Admissions" value={data.unpaid_count} accent="danger" />
-        <StatCard label="Partial Payments" value={data.partial_count} accent="warning" />
-        <StatCard label="Fully Paid" value={data.paid_count} accent="success" />
+      <div className="grid-2">
+        <div className="card">
+          <div className="card-header">
+            <h2 className="card-title">Collection Progress</h2>
+          </div>
+          <div className="card-body">
+            <CollectionDonut
+              totalValue={data.confirmed_admission_value}
+              collected={data.total_collected_payments}
+              outstanding={data.outstanding_fees}
+            />
+          </div>
+        </div>
+        <div className="card">
+          <div className="card-header">
+            <h2 className="card-title">Admission Payment Status</h2>
+          </div>
+          <div className="card-body" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}>
+            <StatCard label="Unpaid" value={data.unpaid_count} accent="danger" />
+            <StatCard label="Partial" value={data.partial_count} accent="warning" />
+            <StatCard label="Paid" value={data.paid_count} accent="success" />
+          </div>
+        </div>
       </div>
 
       <div className="card">
@@ -86,6 +108,7 @@ export default function AccountsDashboard() {
                   <th>Method</th>
                   <th>Date</th>
                   <th>Amount</th>
+                  <th>Receipt</th>
                 </tr>
               </thead>
               <tbody>
@@ -102,6 +125,15 @@ export default function AccountsDashboard() {
                     <td className="tabular" style={{ fontWeight: 600, color: "var(--success)" }}>
                       {formatINR(p.amount)}
                     </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => setReceiptPayment(p)}
+                      >
+                        Receipt
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -109,6 +141,8 @@ export default function AccountsDashboard() {
           )}
         </div>
       </div>
+
+      <ReceiptModal payment={receiptPayment} onClose={() => setReceiptPayment(null)} />
     </div>
   );
 }

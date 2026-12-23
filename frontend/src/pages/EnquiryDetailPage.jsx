@@ -365,6 +365,43 @@ export default function EnquiryDetailPage() {
         )}
       </div>
 
+      {/* Visual Pipeline Stepper */}
+      {(() => {
+        const stages = [
+          { key: "NEW", label: "New" },
+          { key: "CONTACTED", label: "Contacted" },
+          { key: "FOLLOW_UP_REQUIRED", label: "Follow-up Required" },
+          { key: "INTERESTED", label: "Interested" },
+          { key: "ADMISSION_CONFIRMED", label: "Admission Confirmed" },
+        ];
+        const currentIdx = stages.findIndex((s) => s.key === enquiry.status);
+        const closedOut = ["NOT_INTERESTED", "LOST"].includes(enquiry.status);
+        return (
+          <div className="pipeline-stepper" aria-label="Enquiry pipeline stage">
+            {stages.map((st, idx) => {
+              const cls = closedOut
+                ? ""
+                : idx < currentIdx
+                  ? "done"
+                  : idx === currentIdx
+                    ? "current"
+                    : "";
+              return (
+                <span key={st.key} style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                  <span className={`pipeline-step ${cls}`}>{st.label}</span>
+                  {idx < stages.length - 1 && <span className="pipeline-arrow">›</span>}
+                </span>
+              );
+            })}
+            {closedOut && (
+              <span className="badge badge-danger" style={{ marginLeft: "auto" }}>
+                Closed: {enquiry.status_display}
+              </span>
+            )}
+          </div>
+        );
+      })()}
+
       <AlertBanner type="success" message={notice} onClose={() => setNotice("")} />
       <AlertBanner type="error" message={error} onClose={() => setError("")} />
 
