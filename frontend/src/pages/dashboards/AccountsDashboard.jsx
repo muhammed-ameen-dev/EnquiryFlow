@@ -1,0 +1,114 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import AlertBanner from "../../components/AlertBanner";
+import StatCard from "../../components/StatCard";
+import { dashboardAPI } from "../../services/endpoints";
+import { formatDate, formatINR, getApiErrorMessage } from "../../utils/formatters";
+
+export default function AccountsDashboard() {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    dashboardAPI
+      .accounts()
+      .then((res) => setData(res.data))
+      .catch((err) => setError(getApiErrorMessage(err)));
+  }, []);
+
+  if (error) return <AlertBanner type="error" message={error} />;
+  if (!data) return <div className="empty-state">Loading accounts dashboard...</div>;
+
+  return (
+    <div>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Accounts Staff Dashboard</h1>
+          <p className="page-subtitle">
+            Track confirmed admission fees, record manual payments, and monitor outstanding balances.
+          </p>
+        </div>
+        <div style={{ display: "flex", gap: 10 }}>
+          <Link to="/payments" className="btn btn-secondary">
+            Payment History
+          </Link>
+          <Link to="/admissions" className="btn btn-primary">
+            Manage Admissions &amp; Fees
+          </Link>
+        </div>
+      </div>
+
+      <div className="grid-3">
+        <StatCard
+          label="Confirmed Admission Value"
+          value={formatINR(data.confirmed_admission_value)}
+          hint={`${data.confirmed_admissions_count} confirmed admissions`}
+          accent="neutral"
+        />
+        <StatCard
+          label="Total Collected Payments"
+          value={formatINR(data.total_collected_payments)}
+          hint="Actual payments recorded"
+          accent="success"
+        />
+        <StatCard
+          label="Outstanding Fees"
+          value={formatINR(data.outstanding_fees)}
+          hint="Remaining balance across admissions"
+          accent="warning"
+        />
+      </div>
+
+      <div className="stats-grid">
+        <StatCard label="Unpaid Admissions" value={data.unpaid_count} accent="danger" />
+        <StatCard label="Partial Payments" value={data.partial_count} accent="warning" />
+        <StatCard label="Fully Paid" value={data.paid_count} accent="success" />
+      </div>
+
+      <div className="card">
+        <div className="card-header">
+          <h2 className="card-title">Recent Payments</h2>
+          <Link to="/payments" className="btn btn-secondary btn-sm">
+            Full Ledger
+          </Link>
+        </div>
+        <div className="table-wrap">
+          {data.recent_payments.length === 0 ? (
+            <div className="empty-state">No payments recorded yet.</div>
+          ) : (
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Receipt No</th>
+                  <th>Admission</th>
+                  <th>Student</th>
+                  <th>Course</th>
+                  <th>Method</th>
+                  <th>Date</th>
+                  <th>Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.recent_payments.map((p) => (
+                  <tr key={p.id}>
+                    <td>
+                      <strong>{p.receipt_no}</strong>
+                    </td>
+                    <td>{p.admission_ref}</td>
+                    <td>{p.student_name}</td>
+                    <td>{p.course_name}</td>
+                    <td>{p.method_display}</td>
+                    <td>{formatDate(p.payment_date)}</td>
+                    <td className="tabular" style={{ fontWeight: 600, color: "var(--success)" }}>
+                      {formatINR(p.amount)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
