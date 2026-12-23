@@ -123,9 +123,9 @@ npm run build
 
 ## Core Assignment Deliverables
 
-1. **Working Prototype:** Full Django + React CRM in this repository with idempotent seeded sample data (`seed_data`).
-2. **Clarifying Questions & Assumptions:** [requirements-and-assumptions.md](documentation/requirements-and-assumptions.md)
-3. **Approach & Design Note:** [approach-and-design-note.md](documentation/approach-and-design-note.md)
+1. **Working Prototype:** Full Django + React CRM in this repository with idempotent seeded sample data (`seed_data`) and printable payment receipts (`ReceiptModal`).
+2. **Approach, Clarifying Questions & Assumptions:** [approach-and-assumptions.md](documentation/approach-and-assumptions.md) *(and detailed draft [requirements-and-assumptions.md](documentation/requirements-and-assumptions.md) / [approach-and-design-note.md](documentation/approach-and-design-note.md))*
+3. **System Architecture:** [system-architecture.md](documentation/system-architecture.md)
 4. **Interview Preparation Guide:** [interview-guide.md](documentation/interview-guide.md)
 
 ---

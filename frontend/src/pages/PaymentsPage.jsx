@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import AlertBanner from "../components/AlertBanner";
+import ReceiptModal from "../components/ReceiptModal";
 import { paymentsAPI } from "../services/endpoints";
 import {
   PAYMENT_METHODS,
@@ -16,6 +17,7 @@ export default function PaymentsPage() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [error, setError] = useState("");
+  const [receiptPayment, setReceiptPayment] = useState(null);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -110,6 +112,7 @@ export default function PaymentsPage() {
                   <th>Date</th>
                   <th>Recorded By</th>
                   <th>Amount</th>
+                  <th>Receipt</th>
                 </tr>
               </thead>
               <tbody>
@@ -128,6 +131,15 @@ export default function PaymentsPage() {
                     <td className="tabular" style={{ fontWeight: 600, color: "var(--success)" }}>
                       {formatINR(p.amount)}
                     </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => setReceiptPayment(p)}
+                      >
+                        View Receipt
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -135,6 +147,8 @@ export default function PaymentsPage() {
           )}
         </div>
       </div>
+
+      <ReceiptModal payment={receiptPayment} onClose={() => setReceiptPayment(null)} />
     </div>
   );
 }

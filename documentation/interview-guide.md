@@ -13,7 +13,8 @@
 React 18 + Vite (:5173)  ──[Axios + Authorization: Token <key>]──▶  Django 5.2 + DRF (:8000)  ──[ORM]──▶  SQLite (db.sqlite3)
 ```
 - **Why Django + DRF?** Built-in password hashing (`pbkdf2_sha256`), migrations, ORM aggregations (`Count`, `Sum`, `Q`, `Coalesce`), `TokenAuthentication`, and clean ViewSet routing.
-- **Why React + Vite + Plain CSS?** Fast dev build, reusable components (`StatCard`, `StatusBadge`, `Modal`, `ProgressBar`, `AlertBanner`), zero unnecessary UI/chart/state-management bloat.
+  - `frontend/src/components/`: `StatCard`, `StatusBadge`, `Modal`, `ReceiptModal` (browser print receipt via `@media print`), `ProgressBar`, `AlertBanner`, `RoleGuard`.
+- **Why React + Vite + Plain CSS?** Fast dev build, reusable components, zero unnecessary UI/chart/state-management bloat.
 - **Why SQLite?** Zero setup for a local prototype; portable to PostgreSQL later because all queries use Django's ORM.
 - **Backend apps (`backend/apps/`):**
   - `accounts`: Custom `User`, Token login/logout/me, centralized RBAC (`permissions.py`), Admin User CRUD, `seed_data` command.

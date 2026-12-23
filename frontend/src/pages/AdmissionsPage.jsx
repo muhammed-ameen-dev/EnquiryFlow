@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import AlertBanner from "../components/AlertBanner";
 import Modal from "../components/Modal";
+import ReceiptModal from "../components/ReceiptModal";
 import StatusBadge from "../components/StatusBadge";
 import { useAuth } from "../context/AuthContext";
 import { admissionsAPI } from "../services/endpoints";
@@ -23,6 +24,7 @@ export default function AdmissionsPage() {
   const [notice, setNotice] = useState("");
 
   const [selected, setSelected] = useState(null);
+  const [receiptPayment, setReceiptPayment] = useState(null);
   const [payTarget, setPayTarget] = useState(null);
   const [payForm, setPayForm] = useState({
     amount: "",
@@ -236,6 +238,7 @@ export default function AdmissionsPage() {
                       <th>Reference</th>
                       <th>Amount</th>
                       <th>Recorded By</th>
+                      <th>Receipt View</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -251,6 +254,15 @@ export default function AdmissionsPage() {
                           {formatINR(p.amount)}
                         </td>
                         <td>{p.recorded_by_name}</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => setReceiptPayment(p)}
+                          >
+                            Receipt
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -333,6 +345,8 @@ export default function AdmissionsPage() {
           </form>
         )}
       </Modal>
+
+      <ReceiptModal payment={receiptPayment} onClose={() => setReceiptPayment(null)} />
     </div>
   );
 }
