@@ -25,7 +25,7 @@ const EMPTY_FORM = {
 
 export default function EnquiriesPage() {
   const { user } = useAuth();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const canCreate = ["ADMIN", "ADMISSION_MANAGER", "COUNSELLOR"].includes(user.role);
   const canAssign = ["ADMIN", "ADMISSION_MANAGER"].includes(user.role);
 
@@ -104,7 +104,18 @@ export default function EnquiriesPage() {
     setCounsellorFilter(searchParams.get("assigned_counsellor") || "");
     setUnassignedOnly(searchParams.get("unassigned") === "true");
     setUnattendedOnly(searchParams.get("unattended") === "true");
-  }, [searchParams]);
+    if (searchParams.get("new") === "true" && canCreate) {
+      const active = courses.filter((c) => c.is_active);
+      setForm({ ...EMPTY_FORM, course: active[0]?.id || "" });
+      setFormError("");
+      setDupMatches(null);
+      setCreateOpen(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete("new");
+      setSearchParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, courses.length]);
 
   const clearFilters = () => {
     setSearch("");
@@ -207,7 +218,7 @@ export default function EnquiriesPage() {
         </div>
         {canCreate && (
           <button type="button" className="btn btn-primary" onClick={openCreateModal}>
-            + New Enquiry
+            + Add Enquiry
           </button>
         )}
       </div>

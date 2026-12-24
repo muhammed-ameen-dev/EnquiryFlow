@@ -4,7 +4,9 @@ import AlertBanner from "../../components/AlertBanner";
 import CollectionDonut from "../../components/CollectionDonut";
 import ReceiptModal from "../../components/ReceiptModal";
 import StatCard from "../../components/StatCard";
-import { dashboardAPI } from "../../services/endpoints";
+import StatusBadge from "../../components/StatusBadge";
+import { useAuth } from "../../context/AuthContext";
+import { admissionsAPI, dashboardAPI } from "../../services/endpoints";
 import { formatDate, formatINR, getApiErrorMessage } from "../../utils/formatters";
 
 const I = {
@@ -14,14 +16,22 @@ const I = {
 };
 
 export default function AccountsDashboard() {
+  const { user } = useAuth();
   const [data, setData] = useState(null);
+  const [pendingAdmissions, setPendingAdmissions] = useState([]);
   const [error, setError] = useState("");
   const [receiptPayment, setReceiptPayment] = useState(null);
 
   useEffect(() => {
-    dashboardAPI
-      .accounts()
-      .then((res) => setData(res.data))
+    Promise.all([
+      dashboardAPI.accounts(),
+      admissionsAPI.list().catch(() => ({ data: [] })),
+    ])
+      .then(([dashRes, admRes]) => {
+        setData(dashRes.data);
+        const pending = (admRes.data || []).filter((a) => a.payment_status !== "PAID").slice(0, 5);
+        setPendingAdmissions(pending);
+      })
       .catch((err) => setError(getApiErrorMessage(err)));
   }, []);
 
@@ -34,7 +44,7 @@ export default function AccountsDashboard() {
         <div>
           <h1 className="page-title">Accounts &amp; Fee Collections</h1>
           <p className="page-subtitle">
-            Manage confirmed admission payments, track pending balances, and issue fee receipts.
+            Welcome, {user?.first_name || user?.full_name}. Record admission payments, manage pending balances, and issue receipts.
           </p>
         </div>
         <div className="header-actions">
@@ -99,10 +109,56 @@ export default function AccountsDashboard() {
             className="card-body"
             style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}
           >
-            <StatCard label="Unpaid" value={data.unpaid_count} accent="danger" />
+            <StatCard label="Pending" value={data.unpaid_count} accent="danger" />
             <StatCard label="Partial" value={data.partial_count} accent="warning" />
             <StatCard label="Fully Paid" value={data.paid_count} accent="success" />
           </div>
+        </div>
+      </div>
+
+      <div className="card" style={{ marginBottom: 20 }}>
+        <div className="card-header">
+          <div>
+            <h2 className="card-title">Pending Balances</h2>
+            <div className="card-caption">Confirmed admissions with remaining unpaid fees</div>
+          </div>
+          <Link to="/admissions" className="btn btn-secondary btn-sm">
+            Record Payments
+          </Link>
+        </div>
+        <div className="table-wrap">
+          {pendingAdmissions.length === 0 ? (
+            <div className="empty-state">All confirmed admissions are fully paid.</div>
+          ) : (
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Admission Ref</th>
+                  <th>Student</th>
+                  <th>Course</th>
+                  <th>Agreed Fee</th>
+                  <th>Paid</th>
+                  <th>Remaining Balance</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pendingAdmissions.map((a) => (
+                  <tr key={a.id}>
+                    <td><strong>{a.admission_ref}</strong></td>
+                    <td>{a.student_name}</td>
+                    <td>{a.course_name}</td>
+                    <td className="tabular">{formatINR(a.agreed_fee)}</td>
+                    <td className="tabular" style={{ color: "var(--green-dark)" }}>{formatINR(a.total_paid)}</td>
+                    <td className="tabular" style={{ fontWeight: 700, color: "var(--amber-dark)" }}>
+                      {formatINR(a.outstanding_balance)}
+                    </td>
+                    <td><StatusBadge value={a.payment_status} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       </div>
 
@@ -144,7 +200,7 @@ export default function AccountsDashboard() {
                     <td>{p.course_name}</td>
                     <td>{p.method_display}</td>
                     <td>{formatDate(p.payment_date)}</td>
-                    <td className="tabular" style={{ fontWeight: 700, color: "var(--green)" }}>
+                    <td className="tabular" style={{ fontWeight: 700, color: "var(--green-dark)" }}>
                       {formatINR(p.amount)}
                     </td>
                     <td>

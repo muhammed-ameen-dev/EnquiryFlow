@@ -101,7 +101,7 @@ function getPageLabel(pathname, role) {
   if (pathname === "/admissions") return { group: "Admissions & Finance", label: "Admissions" };
   if (pathname === "/payments") return { group: "Admissions & Finance", label: "Payments" };
   if (pathname === "/courses") return { group: "Configuration", label: "Courses" };
-  if (pathname === "/users") return { group: "Configuration", label: "User Management" };
+  if (pathname === "/users") return { group: "Configuration", label: "Staff" };
   return { group: "EnquiryFlow", label: "Workspace" };
 }
 
@@ -135,7 +135,7 @@ function buildNavItems(role) {
   items.push({ section: "Configuration" });
   items.push({ to: "/courses", label: "Courses", icon: "courses" });
   if (role === "ADMIN") {
-    items.push({ to: "/users", label: "User Management", icon: "users" });
+    items.push({ to: "/users", label: "Staff", icon: "users" });
   }
 
   return items;
@@ -242,6 +242,14 @@ export default function AppLayout({ children }) {
           </div>
 
           <div className="topbar-right">
+            <span className="topbar-date">
+              {new Date().toLocaleDateString("en-IN", {
+                weekday: "short",
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })}
+            </span>
             <div className="profile-menu-wrap" ref={menuRef}>
               <button
                 type="button"
@@ -252,7 +260,10 @@ export default function AppLayout({ children }) {
                 <span className="topbar-user-dot" aria-hidden="true">
                   {getInitials(user?.full_name)}
                 </span>
-                <span className="topbar-user-name">{user?.full_name}</span>
+                <span className="topbar-user-meta">
+                  <span className="topbar-user-name">{user?.full_name}</span>
+                  <span className="topbar-user-role">{user?.role_display}</span>
+                </span>
                 {ICONS.chevron}
               </button>
 

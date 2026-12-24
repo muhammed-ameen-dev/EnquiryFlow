@@ -19,7 +19,7 @@ export default function CollectionDonut({ totalValue, collected, outstanding }) 
             cy="74"
             r={radius}
             fill="none"
-            stroke="#1B2638"
+            stroke="#E2E8F0"
             strokeWidth="14"
           />
           <circle
@@ -27,19 +27,19 @@ export default function CollectionDonut({ totalValue, collected, outstanding }) 
             cy="74"
             r={radius}
             fill="none"
-            stroke="#FB923C"
+            stroke="#D97706"
             strokeWidth="14"
             strokeDasharray={circumference}
             strokeDashoffset={total > 0 ? 0 : circumference}
             transform="rotate(-90 74 74)"
-            opacity="0.32"
+            opacity="0.28"
           />
           <circle
             cx="74"
             cy="74"
             r={radius}
             fill="none"
-            stroke="#34D399"
+            stroke="#16A34A"
             strokeWidth="14"
             strokeLinecap="round"
             strokeDasharray={circumference}
@@ -56,28 +56,28 @@ export default function CollectionDonut({ totalValue, collected, outstanding }) 
 
       <div className="donut-legend">
         <div className="donut-legend-row">
-          <span className="donut-dot" style={{ background: "#34D399" }} />
+          <span className="donut-dot" style={{ background: "#16A34A" }} />
           <div>
             <div className="donut-legend-label">Collected Payments</div>
-            <strong className="tabular" style={{ color: "var(--green)" }}>
+            <strong className="tabular" style={{ color: "var(--green-dark)" }}>
               {formatINR(col)}
             </strong>
           </div>
         </div>
         <div className="donut-legend-row">
-          <span className="donut-dot" style={{ background: "#FB923C" }} />
+          <span className="donut-dot" style={{ background: "#D97706" }} />
           <div>
             <div className="donut-legend-label">Outstanding Fees</div>
-            <strong className="tabular" style={{ color: "var(--orange)" }}>
+            <strong className="tabular" style={{ color: "var(--amber-dark)" }}>
               {formatINR(out)}
             </strong>
           </div>
         </div>
         <div className="donut-legend-row">
-          <span className="donut-dot" style={{ background: "#60A5FA" }} />
+          <span className="donut-dot" style={{ background: "#2563EB" }} />
           <div>
             <div className="donut-legend-label">Confirmed Admission Value</div>
-            <strong className="tabular" style={{ color: "var(--text-heading)" }}>
+            <strong className="tabular" style={{ color: "var(--navy)" }}>
               {formatINR(total)}
             </strong>
           </div>

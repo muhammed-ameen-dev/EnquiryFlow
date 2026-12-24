@@ -4,16 +4,9 @@ import AlertBanner from "../../components/AlertBanner";
 import PipelineBarChart from "../../components/PipelineBarChart";
 import StatCard from "../../components/StatCard";
 import StatusBadge from "../../components/StatusBadge";
-import { dashboardAPI } from "../../services/endpoints";
-import { getApiErrorMessage } from "../../utils/formatters";
-
-const PIPELINE_ORDER = [
-  { key: "NEW", label: "New", color: "#3B82F6" },
-  { key: "CONTACTED", label: "Contacted", color: "#22D3EE" },
-  { key: "FOLLOW_UP_REQUIRED", label: "Follow-up Req.", color: "#FBBF24" },
-  { key: "INTERESTED", label: "Interested", color: "#8B5CF6" },
-  { key: "ADMISSION_CONFIRMED", label: "Confirmed", color: "#34D399" },
-];
+import { useAuth } from "../../context/AuthContext";
+import { dashboardAPI, enquiriesAPI, followUpsAPI } from "../../services/endpoints";
+import { formatDate, formatDateTime, getApiErrorMessage } from "../../utils/formatters";
 
 const I = {
   team: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>,
@@ -23,21 +16,28 @@ const I = {
 };
 
 export default function ManagerDashboard() {
+  const { user } = useAuth();
   const [data, setData] = useState(null);
+  const [recentEnquiries, setRecentEnquiries] = useState([]);
+  const [upcomingFollowUps, setUpcomingFollowUps] = useState([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    dashboardAPI
-      .manager()
-      .then((res) => setData(res.data))
+    Promise.all([
+      dashboardAPI.manager(),
+      enquiriesAPI.list().catch(() => ({ data: [] })),
+      followUpsAPI.list({ bucket: "upcoming" }).catch(() => ({ data: [] })),
+    ])
+      .then(([dashRes, enqRes, fuRes]) => {
+        setData(dashRes.data);
+        setRecentEnquiries((enqRes.data || []).slice(0, 5));
+        setUpcomingFollowUps((fuRes.data || []).slice(0, 5));
+      })
       .catch((err) => setError(getApiErrorMessage(err)));
   }, []);
 
   if (error) return <AlertBanner type="error" message={error} />;
   if (!data) return <div className="empty-state">Loading team performance...</div>;
-
-  const statusMap = Object.fromEntries(data.status_breakdown.map((s) => [s.status, s.count]));
-  const maxStage = Math.max(1, ...PIPELINE_ORDER.map((s) => statusMap[s.key] || 0));
 
   return (
     <div>
@@ -45,7 +45,7 @@ export default function ManagerDashboard() {
         <div>
           <h1 className="page-title">Team Performance</h1>
           <p className="page-subtitle">
-            Monitor your four counsellors, manage enquiries, and prevent missed follow-ups.
+            Welcome, {user?.first_name || user?.full_name}. Monitor all four counsellors, distribute leads, and prevent missed follow-ups.
           </p>
         </div>
         <div className="header-actions">
@@ -84,7 +84,7 @@ export default function ManagerDashboard() {
           label="Conversion Rate"
           value={`${data.conversion_rate}%`}
           hint="Confirmed ÷ Team Enquiries"
-          accent="purple"
+          accent="indigo"
           icon={I.trend}
         />
       </div>
@@ -93,7 +93,7 @@ export default function ManagerDashboard() {
         <div className="card">
           <div className="card-header">
             <div>
-              <h2 className="card-title">Enquiry Pipeline Overview</h2>
+              <h2 className="card-title">Enquiry Pipeline</h2>
               <div className="card-caption">Live team distribution across all enquiry statuses</div>
             </div>
             <Link to="/enquiries" className="btn btn-secondary btn-sm">
@@ -117,51 +117,23 @@ export default function ManagerDashboard() {
               <span>Assign unassigned enquiries</span>
               <span className="badge badge-warning tabular">{data.unassigned_enquiries}</span>
             </Link>
-            <Link to="/follow-ups?bucket=overdue" className="quick-action-row">
+            <Link to="/follow-ups?bucket=overdue" className="quick-action-row quick-action-row--danger">
               <span>Review overdue follow-ups</span>
               <span className="badge badge-danger tabular">{data.overdue_follow_ups}</span>
             </Link>
-            <Link to="/enquiries?unattended=true" className="quick-action-row">
+            <Link to="/enquiries?unattended=true" className="quick-action-row quick-action-row--danger">
               <span>Reassign unattended leads</span>
               <span className="badge badge-danger tabular">{data.unattended_enquiries}</span>
             </Link>
             <Link to="/admissions" className="quick-action-row">
               <span>Inspect confirmed admissions</span>
-              <span className="badge badge-success tabular">{data.confirmed_admissions}</span>
+              <span className="badge badge-confirmed tabular">{data.confirmed_admissions}</span>
             </Link>
           </div>
         </div>
       </div>
 
       <div className="card" style={{ marginBottom: 20 }}>
-        <div className="card-header">
-          <div>
-            <h2 className="card-title">Active Funnel Stages</h2>
-            <div className="card-caption">Core progression from new enquiry to confirmed admission</div>
-          </div>
-        </div>
-        <div className="card-body">
-          <div className="funnel-grid">
-            {PIPELINE_ORDER.map((stage) => {
-              const count = statusMap[stage.key] || 0;
-              return (
-                <div className="funnel-stage" key={stage.key}>
-                  <span className="funnel-stage-label">{stage.label}</span>
-                  <span className="funnel-stage-value">{count}</span>
-                  <div className="funnel-stage-bar">
-                    <div
-                      className="funnel-stage-fill"
-                      style={{ width: `${Math.round((count / maxStage) * 100)}%`, background: stage.color }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      <div className="card">
         <div className="card-header">
           <div>
             <h2 className="card-title">Counsellor Workload</h2>
@@ -195,7 +167,7 @@ export default function ManagerDashboard() {
                     </td>
                     <td className="tabular">{c.total_enquiries}</td>
                     <td className="tabular">{c.open_enquiries}</td>
-                    <td className="tabular" style={{ color: "var(--green)", fontWeight: 700 }}>
+                    <td className="tabular" style={{ color: "var(--green-dark)", fontWeight: 700 }}>
                       {c.confirmed_admissions}
                     </td>
                     <td className="tabular">
@@ -206,7 +178,7 @@ export default function ManagerDashboard() {
                       )}
                     </td>
                     <td className="tabular">{c.unattended_enquiries}</td>
-                    <td className="tabular" style={{ fontWeight: 600, color: "var(--blue-light)" }}>
+                    <td className="tabular" style={{ fontWeight: 600, color: "var(--blue)" }}>
                       {c.conversion_rate ?? rate}%
                     </td>
                   </tr>
@@ -214,6 +186,87 @@ export default function ManagerDashboard() {
               })}
             </tbody>
           </table>
+        </div>
+      </div>
+
+      <div className="grid-2">
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <h2 className="card-title">Recent Enquiries</h2>
+              <div className="card-caption">Latest leads in the team register</div>
+            </div>
+            <Link to="/enquiries" className="btn btn-secondary btn-sm">
+              View All
+            </Link>
+          </div>
+          <div className="table-wrap">
+            {recentEnquiries.length === 0 ? (
+              <div className="empty-state">No enquiries found.</div>
+            ) : (
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Student</th>
+                    <th>Counsellor</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentEnquiries.map((e) => (
+                    <tr key={e.id}>
+                      <td><Link to={`/enquiries/${e.id}`}><strong>{e.enquiry_code}</strong></Link></td>
+                      <td>
+                        {e.student_name}
+                        <div style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>{e.course_name}</div>
+                      </td>
+                      <td>{e.assigned_counsellor_name || <span className="badge badge-warning">Unassigned</span>}</td>
+                      <td><StatusBadge value={e.status} label={e.status_display} /></td>
+                      <td style={{ whiteSpace: "nowrap" }}>{formatDate(e.enquiry_date)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <h2 className="card-title">Upcoming Follow-ups</h2>
+              <div className="card-caption">Scheduled team callbacks coming up next</div>
+            </div>
+            <Link to="/follow-ups?bucket=upcoming" className="btn btn-secondary btn-sm">
+              View All
+            </Link>
+          </div>
+          <div className="card-body">
+            {upcomingFollowUps.length === 0 ? (
+              <div className="empty-state">No upcoming follow-ups scheduled.</div>
+            ) : (
+              <div className="timeline">
+                {upcomingFollowUps.map((fu) => (
+                  <div className="timeline-item" key={fu.id}>
+                    <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
+                      <Link to={`/enquiries/${fu.enquiry}`}>
+                        <strong>{fu.student_name}</strong>
+                      </Link>
+                      <StatusBadge value="PENDING" />
+                    </div>
+                    <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 3 }}>
+                      {fu.assigned_to_name} • {formatDateTime(fu.scheduled_for)}
+                    </div>
+                    {fu.purpose && (
+                      <div style={{ fontSize: 12.5, marginTop: 4 }}>{fu.purpose}</div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

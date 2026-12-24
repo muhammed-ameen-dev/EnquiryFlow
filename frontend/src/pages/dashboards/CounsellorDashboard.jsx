@@ -4,8 +4,8 @@ import AlertBanner from "../../components/AlertBanner";
 import StatCard from "../../components/StatCard";
 import StatusBadge from "../../components/StatusBadge";
 import { useAuth } from "../../context/AuthContext";
-import { dashboardAPI } from "../../services/endpoints";
-import { formatDateTime, getApiErrorMessage } from "../../utils/formatters";
+import { dashboardAPI, enquiriesAPI } from "../../services/endpoints";
+import { formatDate, formatDateTime, getApiErrorMessage } from "../../utils/formatters";
 
 const I = {
   lead: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /></svg>,
@@ -17,12 +17,18 @@ const I = {
 export default function CounsellorDashboard() {
   const { user } = useAuth();
   const [data, setData] = useState(null);
+  const [myRecent, setMyRecent] = useState([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    dashboardAPI
-      .counsellor()
-      .then((res) => setData(res.data))
+    Promise.all([
+      dashboardAPI.counsellor(),
+      enquiriesAPI.list().catch(() => ({ data: [] })),
+    ])
+      .then(([dashRes, enqRes]) => {
+        setData(dashRes.data);
+        setMyRecent((enqRes.data || []).slice(0, 5));
+      })
       .catch((err) => setError(getApiErrorMessage(err)));
   }, []);
 
@@ -33,7 +39,7 @@ export default function CounsellorDashboard() {
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Welcome, {user?.first_name || user?.full_name}</h1>
+          <h1 className="page-title">Welcome, {user?.first_name || user?.full_name}.</h1>
           <p className="page-subtitle">
             Focus on your assigned enquiries, timely callbacks, and converting interested students.
           </p>
@@ -42,15 +48,15 @@ export default function CounsellorDashboard() {
           <Link to="/follow-ups?bucket=overdue" className="btn btn-secondary">
             Overdue ({data.overdue_follow_ups_count})
           </Link>
-          <Link to="/enquiries" className="btn btn-primary">
-            Open My Enquiries
+          <Link to="/enquiries?new=true" className="btn btn-primary">
+            + Add Enquiry
           </Link>
         </div>
       </div>
 
       <div className="stats-grid">
         <StatCard
-          label="Assigned Enquiries"
+          label="My Enquiries"
           value={data.my_assigned}
           hint={`${data.my_new} new • ${data.my_interested} interested`}
           accent="primary"
@@ -60,7 +66,7 @@ export default function CounsellorDashboard() {
           label="Interested Leads"
           value={data.my_interested}
           hint="Ready for conversion"
-          accent="purple"
+          accent="success"
           icon={I.star}
         />
         <StatCard
@@ -74,7 +80,7 @@ export default function CounsellorDashboard() {
           label="Confirmed Admissions"
           value={data.my_confirmed}
           hint="Successfully converted"
-          accent="success"
+          accent="indigo"
           icon={I.check}
         />
       </div>
@@ -154,6 +160,48 @@ export default function CounsellorDashboard() {
               </div>
             )}
           </div>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-header">
+          <div>
+            <h2 className="card-title">My Recent Enquiries</h2>
+            <div className="card-caption">Your latest assigned student and parent enquiries</div>
+          </div>
+          <Link to="/enquiries" className="btn btn-secondary btn-sm">
+            Open All
+          </Link>
+        </div>
+        <div className="table-wrap">
+          {myRecent.length === 0 ? (
+            <div className="empty-state">No enquiries assigned to you yet.</div>
+          ) : (
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Student</th>
+                  <th>Phone</th>
+                  <th>Course</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {myRecent.map((e) => (
+                  <tr key={e.id}>
+                    <td><Link to={`/enquiries/${e.id}`}><strong>{e.enquiry_code}</strong></Link></td>
+                    <td>{e.student_name}</td>
+                    <td className="tabular">{e.phone}</td>
+                    <td>{e.course_name}</td>
+                    <td><StatusBadge value={e.status} label={e.status_display} /></td>
+                    <td style={{ whiteSpace: "nowrap" }}>{formatDate(e.enquiry_date)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       </div>
     </div>

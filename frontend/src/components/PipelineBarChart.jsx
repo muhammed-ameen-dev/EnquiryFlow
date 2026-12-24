@@ -1,13 +1,13 @@
 import { useState } from "react";
 
 const STATUS_COLORS = {
-  NEW: "#3B82F6",
-  CONTACTED: "#22D3EE",
-  FOLLOW_UP_REQUIRED: "#FBBF24",
-  INTERESTED: "#8B5CF6",
-  ADMISSION_CONFIRMED: "#34D399",
-  NOT_INTERESTED: "#64748B",
-  LOST: "#F87171",
+  NEW: "#2563EB",
+  CONTACTED: "#4F46E5",
+  INTERESTED: "#16A34A",
+  FOLLOW_UP_REQUIRED: "#D97706",
+  NOT_INTERESTED: "#94A3B8",
+  LOST: "#DC2626",
+  ADMISSION_CONFIRMED: "#15803D",
 };
 
 const SHORT_LABELS = {
@@ -38,7 +38,7 @@ export default function PipelineBarChart({ items = [] }) {
   const chartW = width - padL - padR;
   const chartH = height - padT - padB;
   const step = chartW / items.length;
-  const barW = Math.min(44, step * 0.58);
+  const barW = Math.min(44, step * 0.56);
   const gridTicks = [0, 0.25, 0.5, 0.75, 1];
 
   return (
@@ -58,7 +58,7 @@ export default function PipelineBarChart({ items = [] }) {
           const y = padT + chartH * (1 - t);
           return (
             <g key={t}>
-              <line x1={padL} y1={y} x2={width - padR} y2={y} stroke="#1B2638" strokeWidth="1" />
+              <line x1={padL} y1={y} x2={width - padR} y2={y} stroke="#E2E8F0" strokeWidth="1" />
               <text x={padL - 8} y={y + 4} textAnchor="end" fill="#64748B" fontSize="10.5">
                 {Math.round(maxCount * t)}
               </text>
@@ -71,7 +71,7 @@ export default function PipelineBarChart({ items = [] }) {
           const bh = Math.max(count > 0 ? 4 : 0, (count / maxCount) * chartH);
           const x = padL + idx * step + (step - barW) / 2;
           const y = padT + chartH - bh;
-          const fill = STATUS_COLORS[item.status] || "#3B82F6";
+          const fill = STATUS_COLORS[item.status] || "#2563EB";
           const isActive = hovered?.status === item.status;
 
           return (
@@ -86,16 +86,16 @@ export default function PipelineBarChart({ items = [] }) {
                 y={y}
                 width={barW}
                 height={bh}
-                rx="6"
+                rx="5"
                 fill={fill}
-                opacity={hovered && !isActive ? 0.5 : 0.92}
+                opacity={hovered && !isActive ? 0.45 : 0.94}
               />
               {count > 0 && (
-                <text x={x + barW / 2} y={y - 5} textAnchor="middle" fill="#E2E8F0" fontSize="11" fontWeight="600">
+                <text x={x + barW / 2} y={y - 5} textAnchor="middle" fill="#172033" fontSize="11" fontWeight="600">
                   {count}
                 </text>
               )}
-              <text x={x + barW / 2} y={height - 12} textAnchor="middle" fill="#94A3B8" fontSize="10.5">
+              <text x={x + barW / 2} y={height - 12} textAnchor="middle" fill="#64748B" fontSize="10.5">
                 {SHORT_LABELS[item.status] || item.label}
               </text>
             </g>

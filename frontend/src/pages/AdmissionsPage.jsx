@@ -116,8 +116,8 @@ export default function AdmissionsPage() {
             onChange={(e) => setPayFilter(e.target.value)}
           >
             <option value="">All Payment Statuses</option>
-            <option value="UNPAID">Unpaid</option>
-            <option value="PARTIAL">Partial</option>
+            <option value="UNPAID">Pending</option>
+            <option value="PARTIAL">Partially Paid</option>
             <option value="PAID">Paid</option>
           </select>
           <span

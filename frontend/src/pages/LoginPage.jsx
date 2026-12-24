@@ -81,9 +81,9 @@ export default function LoginPage() {
 
           <div className="login-pillars">
             <div className="login-pillar">
-              <span className="login-pillar-accent" aria-hidden="true" />
+              <span className="login-pillar-dot" aria-hidden="true" />
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--text-heading)" }}>
+                <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--navy)" }}>
                   Role-Based Staff Workspaces
                 </div>
                 <div style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>
@@ -92,9 +92,9 @@ export default function LoginPage() {
               </div>
             </div>
             <div className="login-pillar">
-              <span className="login-pillar-accent" style={{ background: "var(--grad-purple)" }} aria-hidden="true" />
+              <span className="login-pillar-dot" style={{ background: "var(--amber)" }} aria-hidden="true" />
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--text-heading)" }}>
+                <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--navy)" }}>
                   Disciplined Follow-up Tracking
                 </div>
                 <div style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>
@@ -103,9 +103,9 @@ export default function LoginPage() {
               </div>
             </div>
             <div className="login-pillar">
-              <span className="login-pillar-accent" style={{ background: "var(--green)" }} aria-hidden="true" />
+              <span className="login-pillar-dot" style={{ background: "var(--green)" }} aria-hidden="true" />
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--text-heading)" }}>
+                <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--navy)" }}>
                   Accurate Fee &amp; Conversion Ledger
                 </div>
                 <div style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>

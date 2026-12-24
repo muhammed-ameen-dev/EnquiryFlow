@@ -1,4 +1,4 @@
-export default function ProgressBar({ items, color = "var(--grad-blue)" }) {
+export default function ProgressBar({ items, color = "var(--blue)" }) {
   const maxVal = Math.max(1, ...items.map((item) => item.count || 0));
   const total = items.reduce((sum, item) => sum + (item.count || 0), 0);
 

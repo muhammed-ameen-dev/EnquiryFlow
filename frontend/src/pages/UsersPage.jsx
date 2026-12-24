@@ -114,13 +114,13 @@ export default function UsersPage() {
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Users &amp; Roles</h1>
+          <h1 className="page-title">Staff Management</h1>
           <p className="page-subtitle">
             Create staff and counsellor accounts, assign roles, and activate or deactivate login access.
           </p>
         </div>
         <button type="button" className="btn btn-primary" onClick={openCreate}>
-          + Add User
+          + Add Staff
         </button>
       </div>
 
@@ -181,7 +181,7 @@ export default function UsersPage() {
                     <td>{u.email}</td>
                     <td className="tabular">{u.phone || "—"}</td>
                     <td>
-                      <span className="badge badge-purple">{u.role_display}</span>
+                      <span className="badge badge-indigo">{u.role_display}</span>
                     </td>
                     <td>
                       <StatusBadge value={u.is_active ? "ACTIVE" : "INACTIVE"} />

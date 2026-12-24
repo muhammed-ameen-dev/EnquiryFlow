@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import AlertBanner from "../../components/AlertBanner";
 import CollectionDonut from "../../components/CollectionDonut";
+import MonthlyTrendChart from "../../components/MonthlyTrendChart";
 import PipelineBarChart from "../../components/PipelineBarChart";
 import ProgressBar from "../../components/ProgressBar";
 import StatCard from "../../components/StatCard";
 import StatusBadge from "../../components/StatusBadge";
 import { useAuth } from "../../context/AuthContext";
-import { dashboardAPI } from "../../services/endpoints";
-import { formatINR, getApiErrorMessage } from "../../utils/formatters";
+import { admissionsAPI, dashboardAPI, enquiriesAPI } from "../../services/endpoints";
+import { formatDate, formatINR, getApiErrorMessage } from "../../utils/formatters";
 
 const I = {
   users: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /></svg>,
@@ -20,27 +22,27 @@ const I = {
 function getGreeting(name) {
   const hr = new Date().getHours();
   const part = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
-  return `${part}, ${name || "Director"}`;
-}
-
-function getTodayLabel() {
-  return new Date().toLocaleDateString("en-IN", {
-    weekday: "long",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  return `${part}, ${name || "Director"}.`;
 }
 
 export default function DirectorDashboard() {
   const { user } = useAuth();
   const [data, setData] = useState(null);
+  const [enquiries, setEnquiries] = useState([]);
+  const [admissions, setAdmissions] = useState([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    dashboardAPI
-      .director()
-      .then((res) => setData(res.data))
+    Promise.all([
+      dashboardAPI.director(),
+      enquiriesAPI.list().catch(() => ({ data: [] })),
+      admissionsAPI.list().catch(() => ({ data: [] })),
+    ])
+      .then(([dashRes, enqRes, admRes]) => {
+        setData(dashRes.data);
+        setEnquiries(enqRes.data || []);
+        setAdmissions(admRes.data || []);
+      })
       .catch((err) => setError(getApiErrorMessage(err)));
   }, []);
 
@@ -54,14 +56,16 @@ export default function DirectorDashboard() {
     (sum, c) => sum + Number(c.open_enquiries || 0),
     0
   );
+  const recentEnquiries = enquiries.slice(0, 5);
+  const recentAdmissions = admissions.slice(0, 5);
 
   return (
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">{getGreeting(user?.first_name)}</h1>
+          <h1 className="page-title">{getGreeting(user?.first_name || user?.full_name)}</h1>
           <p className="page-subtitle">
-            Executive Overview • {getTodayLabel()}
+            Here&apos;s your institute&apos;s admission, enquiry, and fee collection overview.
           </p>
         </div>
         <span className="badge badge-blue">
@@ -74,7 +78,7 @@ export default function DirectorDashboard() {
         <StatCard
           label="Total Enquiries"
           value={data.total_enquiries}
-          hint={`${openPipeline} currently active across team`}
+          hint={`${openPipeline} currently active`}
           accent="primary"
           icon={I.users}
         />
@@ -86,18 +90,18 @@ export default function DirectorDashboard() {
           icon={I.check}
         />
         <StatCard
-          label="Conversion Rate"
-          value={`${data.conversion_rate}%`}
-          hint="Confirmed ÷ Total Enquiries"
-          accent="purple"
-          icon={I.trend}
-        />
-        <StatCard
           label="Pending Follow-ups"
           value={data.pending_follow_ups}
           hint={`${data.overdue_follow_ups} overdue • ${data.unattended_enquiries} unattended`}
           accent={data.overdue_follow_ups > 0 ? "danger" : "warning"}
           icon={I.clock}
+        />
+        <StatCard
+          label="Conversion Rate"
+          value={`${data.conversion_rate}%`}
+          hint="Confirmed ÷ Total Enquiries"
+          accent="indigo"
+          icon={I.trend}
         />
       </div>
 
@@ -129,9 +133,12 @@ export default function DirectorDashboard() {
         <div className="card">
           <div className="card-header">
             <div>
-              <h2 className="card-title">Enquiry Pipeline Overview</h2>
-              <div className="card-caption">Live distribution across every enquiry status</div>
+              <h2 className="card-title">Enquiry Pipeline</h2>
+              <div className="card-caption">Live count across all seven enquiry statuses</div>
             </div>
+            <Link to="/enquiries" className="btn btn-secondary btn-sm">
+              View All
+            </Link>
           </div>
           <div className="card-body">
             <PipelineBarChart items={data.status_breakdown} />
@@ -141,9 +148,26 @@ export default function DirectorDashboard() {
         <div className="card">
           <div className="card-header">
             <div>
-              <h2 className="card-title">Fee Collection Overview</h2>
-              <div className="card-caption">Committed admission fees vs. collected payments</div>
+              <h2 className="card-title">Monthly Enquiries</h2>
+              <div className="card-caption">Grouped by actual enquiry registration dates</div>
             </div>
+          </div>
+          <div className="card-body">
+            <MonthlyTrendChart enquiries={enquiries} color="#2563EB" label="Enquiries" />
+          </div>
+        </div>
+      </div>
+
+      <div className="grid-2">
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <h2 className="card-title">Fee Collection Overview</h2>
+              <div className="card-caption">Committed fees vs. actual payments collected</div>
+            </div>
+            <Link to="/payments" className="btn btn-secondary btn-sm">
+              Ledger
+            </Link>
           </div>
           <div className="card-body">
             <CollectionDonut
@@ -153,9 +177,7 @@ export default function DirectorDashboard() {
             />
           </div>
         </div>
-      </div>
 
-      <div className="grid-2">
         <div className="card">
           <div className="card-header">
             <div>
@@ -164,46 +186,15 @@ export default function DirectorDashboard() {
             </div>
           </div>
           <div className="card-body">
-            <ProgressBar items={data.source_breakdown} color="var(--grad-purple)" />
-          </div>
-        </div>
-
-        <div className="card">
-          <div className="card-header">
-            <div>
-              <h2 className="card-title">Operational Health Summary</h2>
-              <div className="card-caption">Key supervision signals from live records</div>
-            </div>
-          </div>
-          <div className="card-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <div className="quick-action-row" style={{ cursor: "default" }}>
-              <span>Admission conversion rate</span>
-              <span className="badge badge-purple tabular">{data.conversion_rate}%</span>
-            </div>
-            <div className="quick-action-row" style={{ cursor: "default" }}>
-              <span>Fee collection rate</span>
-              <span className="badge badge-success tabular">{collectionPct}%</span>
-            </div>
-            <div className="quick-action-row" style={{ cursor: "default" }}>
-              <span>Overdue follow-ups needing attention</span>
-              <span className={`badge tabular ${data.overdue_follow_ups > 0 ? "badge-danger" : "badge-success"}`}>
-                {data.overdue_follow_ups}
-              </span>
-            </div>
-            <div className="quick-action-row" style={{ cursor: "default" }}>
-              <span>Unattended enquiries across team</span>
-              <span className={`badge tabular ${data.unattended_enquiries > 0 ? "badge-warning" : "badge-success"}`}>
-                {data.unattended_enquiries}
-              </span>
-            </div>
+            <ProgressBar items={data.source_breakdown} color="var(--blue)" />
           </div>
         </div>
       </div>
 
-      <div className="card">
+      <div className="card" style={{ marginBottom: 20 }}>
         <div className="card-header">
           <div>
-            <h2 className="card-title">Counsellor Performance Comparison</h2>
+            <h2 className="card-title">Counsellor Performance</h2>
             <div className="card-caption">Individual assignment volume, conversions, and follow-up discipline</div>
           </div>
         </div>
@@ -226,8 +217,8 @@ export default function DirectorDashboard() {
               {data.counsellor_performance.map((c) => (
                 <tr key={c.id}>
                   <td>
-                    <strong style={{ color: "var(--text-heading)" }}>{c.full_name}</strong>
-                    <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{c.username}</div>
+                    <strong style={{ color: "var(--navy)" }}>{c.full_name}</strong>
+                    <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>{c.username}</div>
                   </td>
                   <td>
                     <StatusBadge value={c.is_active ? "ACTIVE" : "INACTIVE"} />
@@ -235,7 +226,7 @@ export default function DirectorDashboard() {
                   <td className="tabular">{c.total_enquiries}</td>
                   <td className="tabular">{c.open_enquiries}</td>
                   <td className="tabular">
-                    <strong style={{ color: "var(--green)" }}>{c.confirmed_admissions}</strong>
+                    <strong style={{ color: "var(--green-dark)" }}>{c.confirmed_admissions}</strong>
                   </td>
                   <td className="tabular">
                     {c.overdue_follow_ups > 0 ? (
@@ -246,13 +237,105 @@ export default function DirectorDashboard() {
                   </td>
                   <td className="tabular">{c.pending_follow_ups}</td>
                   <td className="tabular">{c.unattended_enquiries}</td>
-                  <td className="tabular" style={{ fontWeight: 600, color: "var(--blue-light)" }}>
+                  <td className="tabular" style={{ fontWeight: 600, color: "var(--blue)" }}>
                     {c.conversion_rate}%
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+      </div>
+
+      <div className="grid-2">
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <h2 className="card-title">Recent Enquiries</h2>
+              <div className="card-caption">Latest leads registered across the institute</div>
+            </div>
+            <Link to="/enquiries" className="btn btn-secondary btn-sm">
+              All Enquiries
+            </Link>
+          </div>
+          <div className="table-wrap">
+            {recentEnquiries.length === 0 ? (
+              <div className="empty-state">No enquiries registered yet.</div>
+            ) : (
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Student</th>
+                    <th>Course</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentEnquiries.map((e) => (
+                    <tr key={e.id}>
+                      <td>
+                        <Link to={`/enquiries/${e.id}`}><strong>{e.enquiry_code}</strong></Link>
+                      </td>
+                      <td>
+                        {e.student_name}
+                        <div style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
+                          {e.assigned_counsellor_name || "Unassigned"}
+                        </div>
+                      </td>
+                      <td>{e.course_name}</td>
+                      <td><StatusBadge value={e.status} label={e.status_display} /></td>
+                      <td style={{ whiteSpace: "nowrap" }}>{formatDate(e.enquiry_date)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <h2 className="card-title">Recent Admissions</h2>
+              <div className="card-caption">Latest confirmed enrolments and fee status</div>
+            </div>
+            <Link to="/admissions" className="btn btn-secondary btn-sm">
+              All Admissions
+            </Link>
+          </div>
+          <div className="table-wrap">
+            {recentAdmissions.length === 0 ? (
+              <div className="empty-state">No confirmed admissions yet.</div>
+            ) : (
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Ref</th>
+                    <th>Student</th>
+                    <th>Agreed Fee</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentAdmissions.map((a) => (
+                    <tr key={a.id}>
+                      <td><strong>{a.admission_ref}</strong></td>
+                      <td>
+                        {a.student_name}
+                        <div style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>{a.course_name}</div>
+                      </td>
+                      <td className="tabular" style={{ fontWeight: 600 }}>{formatINR(a.agreed_fee)}</td>
+                      <td><StatusBadge value={a.payment_status} /></td>
+                      <td style={{ whiteSpace: "nowrap" }}>{formatDate(a.admission_date)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
         </div>
       </div>
     </div>

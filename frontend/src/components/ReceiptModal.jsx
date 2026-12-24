@@ -31,7 +31,7 @@ export default function ReceiptModal({ payment, onClose }) {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "flex-start",
-            borderBottom: "2px solid var(--border-active)",
+            borderBottom: "2px solid var(--navy)",
             paddingBottom: 16,
             marginBottom: 18,
             gap: 12,
@@ -89,8 +89,8 @@ export default function ReceiptModal({ payment, onClose }) {
 
         <div
           style={{
-            background: "var(--green-soft)",
-            border: "1px solid var(--green-border)",
+            background: "var(--blue-soft)",
+            border: "1px solid var(--blue-tint)",
             borderRadius: 10,
             padding: "16px 18px",
             display: "flex",
@@ -102,7 +102,7 @@ export default function ReceiptModal({ payment, onClose }) {
           <span style={{ fontWeight: 600, color: "var(--text-heading)" }}>
             Amount Received
           </span>
-          <strong className="tabular" style={{ fontSize: 22, color: "var(--green)" }}>
+          <strong className="tabular" style={{ fontSize: 22, color: "var(--blue)" }}>
             {formatINR(payment.amount)}
           </strong>
         </div>
