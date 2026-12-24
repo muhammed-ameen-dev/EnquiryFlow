@@ -50,8 +50,14 @@ export default function PaymentsPage() {
             Immutable ledger of manual admission fee payments collected.
           </p>
         </div>
-        <div className="badge badge-success" style={{ fontSize: 13, padding: "6px 12px" }}>
-          Total Shown: {formatINR(totalShown)}
+        <div className="header-actions">
+          <span className="badge badge-slate">
+            {loading ? "…" : `${payments.length} payment${payments.length === 1 ? "" : "s"}`}
+          </span>
+          <span className="badge badge-success" style={{ fontSize: 13, padding: "6px 12px" }}>
+            <span className="badge-dot" aria-hidden="true" />
+            Total Shown: {formatINR(totalShown)}
+          </span>
         </div>
       </div>
 

@@ -7,6 +7,12 @@ import StatCard from "../../components/StatCard";
 import { dashboardAPI } from "../../services/endpoints";
 import { formatDate, formatINR, getApiErrorMessage } from "../../utils/formatters";
 
+const I = {
+  card: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2" /><line x1="2" y1="10" x2="22" y2="10" /></svg>,
+  check: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>,
+  clock: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15 15" /></svg>,
+};
+
 export default function AccountsDashboard() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -26,46 +32,52 @@ export default function AccountsDashboard() {
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Accounts Staff Dashboard</h1>
+          <h1 className="page-title">Accounts &amp; Fee Collections</h1>
           <p className="page-subtitle">
-            Track confirmed admission fees, record manual payments, and monitor outstanding balances.
+            Manage confirmed admission payments, track pending balances, and issue fee receipts.
           </p>
         </div>
-        <div style={{ display: "flex", gap: 10 }}>
+        <div className="header-actions">
           <Link to="/payments" className="btn btn-secondary">
             Payment History
           </Link>
           <Link to="/admissions" className="btn btn-primary">
-            Manage Admissions &amp; Fees
+            Record Payments
           </Link>
         </div>
       </div>
 
       <div className="grid-3">
         <StatCard
-          label="Confirmed Admission Value"
+          label="Total Admission Value"
           value={formatINR(data.confirmed_admission_value)}
           hint={`${data.confirmed_admissions_count} confirmed admissions`}
           accent="neutral"
+          icon={I.card}
         />
         <StatCard
-          label="Total Collected Payments"
+          label="Collected Payments"
           value={formatINR(data.total_collected_payments)}
-          hint="Actual payments recorded"
+          hint="Actual payments received"
           accent="success"
+          icon={I.check}
         />
         <StatCard
           label="Outstanding Fees"
           value={formatINR(data.outstanding_fees)}
           hint="Remaining balance across admissions"
           accent="warning"
+          icon={I.clock}
         />
       </div>
 
       <div className="grid-2">
         <div className="card">
           <div className="card-header">
-            <h2 className="card-title">Collection Progress</h2>
+            <div>
+              <h2 className="card-title">Collection Progress</h2>
+              <div className="card-caption">Share of confirmed fees collected to date</div>
+            </div>
           </div>
           <div className="card-body">
             <CollectionDonut
@@ -75,21 +87,31 @@ export default function AccountsDashboard() {
             />
           </div>
         </div>
+
         <div className="card">
           <div className="card-header">
-            <h2 className="card-title">Admission Payment Status</h2>
+            <div>
+              <h2 className="card-title">Admission Payment Status</h2>
+              <div className="card-caption">Breakdown across confirmed admissions</div>
+            </div>
           </div>
-          <div className="card-body" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}>
+          <div
+            className="card-body"
+            style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}
+          >
             <StatCard label="Unpaid" value={data.unpaid_count} accent="danger" />
             <StatCard label="Partial" value={data.partial_count} accent="warning" />
-            <StatCard label="Paid" value={data.paid_count} accent="success" />
+            <StatCard label="Fully Paid" value={data.paid_count} accent="success" />
           </div>
         </div>
       </div>
 
       <div className="card">
         <div className="card-header">
-          <h2 className="card-title">Recent Payments</h2>
+          <div>
+            <h2 className="card-title">Recent Payments</h2>
+            <div className="card-caption">Latest manual fee receipts recorded</div>
+          </div>
           <Link to="/payments" className="btn btn-secondary btn-sm">
             Full Ledger
           </Link>
@@ -117,12 +139,12 @@ export default function AccountsDashboard() {
                     <td>
                       <strong>{p.receipt_no}</strong>
                     </td>
-                    <td>{p.admission_ref}</td>
+                    <td className="tabular">{p.admission_ref}</td>
                     <td>{p.student_name}</td>
                     <td>{p.course_name}</td>
                     <td>{p.method_display}</td>
                     <td>{formatDate(p.payment_date)}</td>
-                    <td className="tabular" style={{ fontWeight: 600, color: "var(--success)" }}>
+                    <td className="tabular" style={{ fontWeight: 700, color: "var(--forest)" }}>
                       {formatINR(p.amount)}
                     </td>
                     <td>

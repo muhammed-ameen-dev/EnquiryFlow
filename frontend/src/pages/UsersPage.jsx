@@ -181,7 +181,7 @@ export default function UsersPage() {
                     <td>{u.email}</td>
                     <td className="tabular">{u.phone || "—"}</td>
                     <td>
-                      <span className="badge badge-info">{u.role_display}</span>
+                      <span className="badge badge-slate">{u.role_display}</span>
                     </td>
                     <td>
                       <StatusBadge value={u.is_active ? "ACTIVE" : "INACTIVE"} />

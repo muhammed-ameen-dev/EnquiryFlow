@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { ROLE_HOME } from "../utils/formatters";
 
 const ICONS = {
   dashboard: (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
       <rect x="3" y="3" width="7" height="7" rx="1.5" />
       <rect x="14" y="3" width="7" height="7" rx="1.5" />
       <rect x="3" y="14" width="7" height="7" rx="1.5" />
@@ -13,7 +13,7 @@ const ICONS = {
     </svg>
   ),
   enquiries: (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
       <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
       <circle cx="9" cy="7" r="4" />
       <line x1="19" y1="8" x2="19" y2="14" />
@@ -21,31 +21,31 @@ const ICONS = {
     </svg>
   ),
   followups: (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="12" cy="12" r="9" />
       <polyline points="12 7 12 12 15 15" />
     </svg>
   ),
   admissions: (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
       <polyline points="22 4 12 14.01 9 11.01" />
     </svg>
   ),
   payments: (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
       <rect x="2" y="5" width="20" height="14" rx="2" />
       <line x1="2" y1="10" x2="22" y2="10" />
     </svg>
   ),
   courses: (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
       <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
       <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
     </svg>
   ),
   users: (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
       <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
       <circle cx="9" cy="7" r="4" />
       <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
@@ -59,6 +59,19 @@ const ICONS = {
       <line x1="3" y1="18" x2="21" y2="18" />
     </svg>
   ),
+  collapse: (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <line x1="9" y1="3" x2="9" y2="21" />
+    </svg>
+  ),
+  logout: (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <polyline points="16 17 21 12 16 7" />
+      <line x1="21" y1="12" x2="9" y2="12" />
+    </svg>
+  ),
 };
 
 function getInitials(name) {
@@ -69,6 +82,22 @@ function getInitials(name) {
     .slice(0, 2)
     .map((p) => p[0].toUpperCase())
     .join("");
+}
+
+function getPageLabel(pathname, role) {
+  if (pathname.startsWith("/dashboard/director")) return { group: "Overview", label: "Director Dashboard" };
+  if (pathname.startsWith("/dashboard/admin")) return { group: "Overview", label: "Admin Console" };
+  if (pathname.startsWith("/dashboard/manager")) return { group: "Overview", label: "Team Performance" };
+  if (pathname.startsWith("/dashboard/counsellor")) return { group: "Overview", label: "My Workspace" };
+  if (pathname.startsWith("/dashboard/accounts")) return { group: "Overview", label: "Accounts & Fees" };
+  if (pathname.startsWith("/enquiries/")) return { group: "CRM Pipeline", label: "Enquiry Details" };
+  if (pathname === "/enquiries") return { group: "CRM Pipeline", label: role === "COUNSELLOR" ? "My Enquiries" : "Enquiries" };
+  if (pathname === "/follow-ups") return { group: "CRM Pipeline", label: "Follow-ups" };
+  if (pathname === "/admissions") return { group: "Admissions & Finance", label: "Admissions" };
+  if (pathname === "/payments") return { group: "Admissions & Finance", label: "Payments" };
+  if (pathname === "/courses") return { group: "Configuration", label: "Courses" };
+  if (pathname === "/users") return { group: "Configuration", label: "User Management" };
+  return { group: "EnquiryFlow", label: "Workspace" };
 }
 
 function buildNavItems(role) {
@@ -95,13 +124,13 @@ function buildNavItems(role) {
   items.push({ section: "Admissions & Finance" });
   items.push({ to: "/admissions", label: "Admissions", icon: "admissions" });
   if (["ACCOUNTS", "DIRECTOR"].includes(role)) {
-    items.push({ to: "/payments", label: "Payment History", icon: "payments" });
+    items.push({ to: "/payments", label: "Payments", icon: "payments" });
   }
 
   items.push({ section: "Configuration" });
   items.push({ to: "/courses", label: "Courses", icon: "courses" });
   if (role === "ADMIN") {
-    items.push({ to: "/users", label: "Users & Roles", icon: "users" });
+    items.push({ to: "/users", label: "User Management", icon: "users" });
   }
 
   return items;
@@ -110,9 +139,12 @@ function buildNavItems(role) {
 export default function AppLayout({ children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   const navItems = buildNavItems(user?.role);
+  const crumb = getPageLabel(pathname, user?.role);
 
   const handleLogout = async () => {
     await logout();
@@ -120,16 +152,16 @@ export default function AppLayout({ children }) {
   };
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${collapsed ? "sidebar-collapsed" : ""}`}>
       <div
         className={`sidebar-overlay ${sidebarOpen ? "open" : ""}`}
         onClick={() => setSidebarOpen(false)}
       />
 
-      <aside className={`sidebar ${sidebarOpen ? "open" : ""}`}>
+      <aside className={`sidebar ${sidebarOpen ? "open" : ""}`} aria-label="Main navigation">
         <div className="sidebar-brand">
           <div className="brand-mark">EF</div>
-          <div>
+          <div className="brand-text">
             <div className="brand-title">EnquiryFlow</div>
             <div className="brand-subtitle">Institute Admission CRM</div>
           </div>
@@ -145,11 +177,12 @@ export default function AppLayout({ children }) {
               <NavLink
                 key={item.to}
                 to={item.to}
+                title={collapsed ? item.label : undefined}
                 onClick={() => setSidebarOpen(false)}
                 className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
               >
-                <span className="nav-icon">{ICONS[item.icon]}</span>
-                <span>{item.label}</span>
+                <span className="nav-icon" aria-hidden="true">{ICONS[item.icon]}</span>
+                <span className="nav-label-text">{item.label}</span>
               </NavLink>
             )
           )}
@@ -157,7 +190,7 @@ export default function AppLayout({ children }) {
 
         <div className="sidebar-footer">
           <div className="avatar-chip">{getInitials(user?.full_name)}</div>
-          <div style={{ minWidth: 0 }}>
+          <div className="sidebar-user-meta" style={{ minWidth: 0 }}>
             <div className="sidebar-user-name">{user?.full_name}</div>
             <div className="sidebar-user-role">{user?.role_display}</div>
           </div>
@@ -171,20 +204,35 @@ export default function AppLayout({ children }) {
               type="button"
               className="menu-btn"
               onClick={() => setSidebarOpen((o) => !o)}
-              aria-label="Toggle sidebar"
+              aria-label="Open navigation menu"
             >
               {ICONS.menu}
             </button>
-            <span style={{ fontSize: 13, color: "var(--text-muted)", fontWeight: 500 }}>
-              Signed in as{" "}
-              <strong style={{ color: "var(--text-primary)" }}>{user?.role_display}</strong>
-            </span>
+            <button
+              type="button"
+              className="collapse-btn"
+              onClick={() => setCollapsed((c) => !c)}
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            >
+              {ICONS.collapse}
+            </button>
+            <div>
+              <div className="topbar-crumb">{crumb.group}</div>
+              <div className="topbar-page-title">{crumb.label}</div>
+            </div>
           </div>
 
           <div className="topbar-right">
-            <span className="badge badge-info">{user?.username}</span>
+            <div className="topbar-user-pill">
+              <span className="topbar-user-dot" aria-hidden="true">
+                {getInitials(user?.full_name)}
+              </span>
+              <span className="topbar-user-name">{user?.role_display}</span>
+            </div>
             <button type="button" className="btn btn-secondary btn-sm" onClick={handleLogout}>
-              Sign out
+              {ICONS.logout}
+              <span>Sign out</span>
             </button>
           </div>
         </header>

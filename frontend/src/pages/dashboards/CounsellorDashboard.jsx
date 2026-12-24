@@ -3,10 +3,19 @@ import { Link } from "react-router-dom";
 import AlertBanner from "../../components/AlertBanner";
 import StatCard from "../../components/StatCard";
 import StatusBadge from "../../components/StatusBadge";
+import { useAuth } from "../../context/AuthContext";
 import { dashboardAPI } from "../../services/endpoints";
 import { formatDateTime, getApiErrorMessage } from "../../utils/formatters";
 
+const I = {
+  lead: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /></svg>,
+  star: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>,
+  clock: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15 15" /></svg>,
+  check: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>,
+};
+
 export default function CounsellorDashboard() {
+  const { user } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
 
@@ -18,47 +27,54 @@ export default function CounsellorDashboard() {
   }, []);
 
   if (error) return <AlertBanner type="error" message={error} />;
-  if (!data) return <div className="empty-state">Loading your dashboard...</div>;
+  if (!data) return <div className="empty-state">Loading your workspace...</div>;
 
   return (
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">My Counsellor Dashboard</h1>
+          <h1 className="page-title">Welcome, {user?.first_name || user?.full_name}</h1>
           <p className="page-subtitle">
-            Focus on your assigned enquiries, upcoming callbacks, and overdue follow-ups.
+            Focus on your assigned enquiries, timely callbacks, and converting interested students.
           </p>
         </div>
-        <Link to="/enquiries" className="btn btn-primary">
-          Open My Enquiries
-        </Link>
+        <div className="header-actions">
+          <Link to="/follow-ups?bucket=overdue" className="btn btn-secondary">
+            Overdue ({data.overdue_follow_ups_count})
+          </Link>
+          <Link to="/enquiries" className="btn btn-primary">
+            Open My Enquiries
+          </Link>
+        </div>
       </div>
 
       <div className="stats-grid">
-        <StatCard label="Assigned Enquiries" value={data.my_assigned} accent="primary" />
-        <StatCard label="New" value={data.my_new} hint="Needs first contact" accent="purple" />
-        <StatCard label="Interested" value={data.my_interested} hint="Ready for admission conversion" accent="warning" />
-        <StatCard label="Confirmed Admissions" value={data.my_confirmed} accent="success" />
+        <StatCard label="My Enquiries" value={data.my_assigned} hint="Assigned to you" icon={I.lead} />
+        <StatCard label="New Leads" value={data.my_new} hint="Needs first contact" accent="neutral" icon={I.lead} />
+        <StatCard label="Interested" value={data.my_interested} hint="Ready for conversion" accent="warning" icon={I.star} />
+        <StatCard label="Follow-ups Due" value={data.upcoming_follow_ups_count + data.overdue_follow_ups_count} hint={`${data.overdue_follow_ups_count} overdue`} accent={data.overdue_follow_ups_count > 0 ? "danger" : "teal"} icon={I.clock} />
+        <StatCard label="Confirmed Admissions" value={data.my_confirmed} accent="success" icon={I.check} />
       </div>
 
       <div className="grid-2">
         <div className="card">
           <div className="card-header">
-            <h2 className="card-title">
-              Overdue Follow-ups ({data.overdue_follow_ups_count})
-            </h2>
+            <div>
+              <h2 className="card-title">Overdue Follow-ups ({data.overdue_follow_ups_count})</h2>
+              <div className="card-caption">Callbacks past their scheduled time</div>
+            </div>
             <Link to="/follow-ups?bucket=overdue" className="btn btn-secondary btn-sm">
               View All
             </Link>
           </div>
           <div className="card-body">
             {data.overdue_follow_ups.length === 0 ? (
-              <div className="empty-state">No overdue follow-ups. Great job!</div>
+              <div className="empty-state">No overdue follow-ups. Everything is on track.</div>
             ) : (
               <div className="timeline">
                 {data.overdue_follow_ups.map((fu) => (
                   <div className="timeline-item overdue" key={fu.id}>
-                    <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
                       <Link to={`/enquiries/${fu.enquiry}`}>
                         <strong>
                           {fu.enquiry_code} — {fu.student_name}
@@ -70,7 +86,7 @@ export default function CounsellorDashboard() {
                       {fu.course_name} • {fu.mode_display} • Due {formatDateTime(fu.scheduled_for)}
                     </div>
                     {fu.purpose && (
-                      <div style={{ fontSize: 12.5, marginTop: 4 }}>{fu.purpose}</div>
+                      <div style={{ fontSize: 12.5, marginTop: 5 }}>{fu.purpose}</div>
                     )}
                   </div>
                 ))}
@@ -81,9 +97,10 @@ export default function CounsellorDashboard() {
 
         <div className="card">
           <div className="card-header">
-            <h2 className="card-title">
-              Upcoming Follow-ups ({data.upcoming_follow_ups_count})
-            </h2>
+            <div>
+              <h2 className="card-title">Upcoming Follow-ups ({data.upcoming_follow_ups_count})</h2>
+              <div className="card-caption">Scheduled callbacks coming up next</div>
+            </div>
             <Link to="/follow-ups?bucket=upcoming" className="btn btn-secondary btn-sm">
               View All
             </Link>
@@ -95,7 +112,7 @@ export default function CounsellorDashboard() {
               <div className="timeline">
                 {data.upcoming_follow_ups.map((fu) => (
                   <div className="timeline-item" key={fu.id}>
-                    <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
                       <Link to={`/enquiries/${fu.enquiry}`}>
                         <strong>
                           {fu.enquiry_code} — {fu.student_name}
@@ -107,7 +124,7 @@ export default function CounsellorDashboard() {
                       {fu.course_name} • {fu.mode_display} • {formatDateTime(fu.scheduled_for)}
                     </div>
                     {fu.purpose && (
-                      <div style={{ fontSize: 12.5, marginTop: 4 }}>{fu.purpose}</div>
+                      <div style={{ fontSize: 12.5, marginTop: 5 }}>{fu.purpose}</div>
                     )}
                   </div>
                 ))}

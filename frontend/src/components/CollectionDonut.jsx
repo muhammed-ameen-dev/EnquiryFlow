@@ -6,33 +6,33 @@ export default function CollectionDonut({ totalValue, collected, outstanding }) 
   const out = Math.max(Number(outstanding || 0), 0);
   const pct = total > 0 ? Math.min(100, Math.round((col / total) * 100)) : 0;
 
-  const radius = 54;
+  const radius = 56;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference - (pct / 100) * circumference;
 
   return (
     <div className="donut-wrap">
       <div className="donut-svg-box">
-        <svg width="144" height="144" viewBox="0 0 144 144" aria-label={`Collected ${pct}%`}>
+        <svg width="148" height="148" viewBox="0 0 148 148" aria-label={`Collected ${pct}% of confirmed admission value`}>
           <circle
-            cx="72"
-            cy="72"
+            cx="74"
+            cy="74"
             r={radius}
             fill="none"
-            stroke="#fde68a"
-            strokeWidth="16"
+            stroke="#ebd0a7"
+            strokeWidth="14"
           />
           <circle
-            cx="72"
-            cy="72"
+            cx="74"
+            cy="74"
             r={radius}
             fill="none"
-            stroke="#059669"
-            strokeWidth="16"
+            stroke="#246b52"
+            strokeWidth="14"
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={dashOffset}
-            transform="rotate(-90 72 72)"
+            transform="rotate(-90 74 74)"
             style={{ transition: "stroke-dashoffset 0.35s ease" }}
           />
         </svg>
@@ -44,25 +44,25 @@ export default function CollectionDonut({ totalValue, collected, outstanding }) 
 
       <div className="donut-legend">
         <div className="donut-legend-row">
-          <span className="donut-dot" style={{ background: "#059669" }} />
+          <span className="donut-dot" style={{ background: "#246b52" }} />
           <div>
             <div className="donut-legend-label">Collected Payments</div>
-            <strong className="tabular" style={{ color: "var(--success)" }}>
+            <strong className="tabular" style={{ color: "var(--forest)" }}>
               {formatINR(col)}
             </strong>
           </div>
         </div>
         <div className="donut-legend-row">
-          <span className="donut-dot" style={{ background: "#d97706" }} />
+          <span className="donut-dot" style={{ background: "#d79a52" }} />
           <div>
             <div className="donut-legend-label">Outstanding Fees</div>
-            <strong className="tabular" style={{ color: "#b45309" }}>
+            <strong className="tabular" style={{ color: "var(--status-amber)" }}>
               {formatINR(out)}
             </strong>
           </div>
         </div>
         <div className="donut-legend-row">
-          <span className="donut-dot" style={{ background: "#64748b" }} />
+          <span className="donut-dot" style={{ background: "#a8b9a7" }} />
           <div>
             <div className="donut-legend-label">Confirmed Admission Value</div>
             <strong className="tabular">{formatINR(total)}</strong>

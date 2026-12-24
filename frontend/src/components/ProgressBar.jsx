@@ -1,16 +1,23 @@
-export default function ProgressBar({ items, color = "var(--primary)" }) {
+export default function ProgressBar({ items, color = "var(--forest)" }) {
   const maxVal = Math.max(1, ...items.map((item) => item.count || 0));
+  const total = items.reduce((sum, item) => sum + (item.count || 0), 0);
+
   return (
     <div className="bar-list">
       {items.map((item) => {
-        const pct = Math.round(((item.count || 0) / maxVal) * 100);
+        const count = item.count || 0;
+        const pct = Math.round((count / maxVal) * 100);
+        const share = total > 0 ? Math.round((count / total) * 100) : 0;
         return (
           <div className="bar-row" key={item.label}>
             <div className="bar-meta">
               <span style={{ color: "var(--text-secondary)", fontWeight: 500 }}>
                 {item.label}
               </span>
-              <strong className="tabular">{item.count}</strong>
+              <span className="tabular" style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
+                <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>{share}%</span>
+                <strong style={{ color: "var(--text-primary)" }}>{count}</strong>
+              </span>
             </div>
             <div className="bar-track">
               <div

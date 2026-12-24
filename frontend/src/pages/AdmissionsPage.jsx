@@ -120,6 +120,12 @@ export default function AdmissionsPage() {
             <option value="PARTIAL">Partial</option>
             <option value="PAID">Paid</option>
           </select>
+          <span
+            className="tabular"
+            style={{ marginLeft: "auto", fontSize: 12.5, color: "var(--text-muted)", fontWeight: 600 }}
+          >
+            {loading ? "…" : `${admissions.length} admission${admissions.length === 1 ? "" : "s"}`}
+          </span>
         </div>
 
         <div className="table-wrap">

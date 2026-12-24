@@ -294,9 +294,15 @@ export default function EnquiriesPage() {
           </label>
           {(search || statusFilter || sourceFilter || courseFilter || counsellorFilter || unassignedOnly || unattendedOnly) && (
             <button type="button" className="btn btn-ghost btn-sm" onClick={clearFilters}>
-              Clear
+              Clear filters
             </button>
           )}
+          <span
+            className="tabular"
+            style={{ marginLeft: "auto", fontSize: 12.5, color: "var(--text-muted)", fontWeight: 600 }}
+          >
+            {loading ? "…" : `${enquiries.length} result${enquiries.length === 1 ? "" : "s"}`}
+          </span>
         </div>
 
         <div className="table-wrap">
