@@ -11,7 +11,7 @@
 | :--- | :--- | :--- | :---: | :--- | :--- |
 | P1 | Select one scenario (Scenario 2 only; no Scenario 1) | Entire repository (`EnquiryFlow`) | **VERIFIED** | Code & doc audit; zero appliance-service entities | None |
 | P2 | Identify clarifying questions & adopted assumptions | `documentation/approach-and-design.md`, `documentation/approach-and-assumptions.md` | **VERIFIED** | 12 documented questions & working assumptions | None |
-| P3 | Working prototype replacing paper/personal-phone enquiry tracking | `backend/apps/enquiries/`, `frontend/src/pages/EnquiriesPage.jsx`, `EnquiryDetailPage.jsx` | **VERIFIED** | `manage.py test` (`7/7`), live HTTP (`19/19`), `npm run build` (`1.36s`) | Manual browser click-through pending |
+| P3 | Working prototype replacing paper/personal-phone enquiry tracking | `backend/apps/enquiries/`, `frontend/src/pages/EnquiriesPage.jsx`, `EnquiryDetailPage.jsx` | **VERIFIED** | `manage.py test` (`7/7`), live HTTP (`19/19` + `8/8`), `npm run build` (`117` modules) | Manual browser click-through pending |
 | P4 | Sample data created by candidate (none provided in PDF) | `backend/apps/accounts/management/commands/seed_data.py` | **VERIFIED** | Idempotent seed: `8` users, `6` courses, `24` enquiries, `6` admissions, `5` payments | None |
 | P5 | Four admission counsellors | `seed_data.py` (`counsellor1`–`counsellor4`) | **VERIFIED** | `8/8` demo logins verified over live HTTP | None |
 | P6 | Walk-in and phone enquiry channels | `Enquiry.Source` (`WALK_IN`, `PHONE`, + manual `WEBSITE`, `OTHER`) | **VERIFIED** | Live HTTP & source breakdown dashboard | None |
@@ -74,5 +74,5 @@
 ---
 
 ## 3. Interactive Browser Verification Status
-- **Automated HTTP / API / Unit / Build checks:** **VERIFIED** (`7/7` Django tests, `19/19` live HTTP/SPA checks, `6/6` edge-case checks, `npm run build` `1.36s`).
+- **Automated HTTP / API / Unit / Build checks:** **VERIFIED** (`7/7` Django tests, `19/19` + `8/8` live HTTP/SPA checks, `6/6` edge-case checks, `npm run build` `117` modules).
 - **Interactive Chrome DOM click-through & DevTools Console check:** **PENDING** (Chrome remote debugging `DevToolsActivePort` unavailable and Playwright not installed).
