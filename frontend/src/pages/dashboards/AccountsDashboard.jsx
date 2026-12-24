@@ -36,23 +36,27 @@ export default function AccountsDashboard() {
   }, []);
 
   if (error) return <AlertBanner type="error" message={error} />;
-  if (!data) return <div className="empty-state">Loading accounts dashboard...</div>;
+  if (!data) return <div className="empty-state loading-state">Loading accounts dashboard...</div>;
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Accounts &amp; Fee Collections</h1>
-          <p className="page-subtitle">
-            Welcome, {user?.first_name || user?.full_name}. Record admission payments, manage pending balances, and issue receipts.
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-content">
+          <div className="hero-eyebrow">
+            <span className="hero-eyebrow-dot" aria-hidden="true" />
+            Finance &amp; Accounts
+          </div>
+          <h1 className="dashboard-hero-title">Accounts &amp; Fee Collections</h1>
+          <p className="dashboard-hero-subtitle">
+            Welcome, {user?.first_name || user?.full_name}. Record admission payments, manage pending balances, and issue official receipts.
           </p>
         </div>
-        <div className="header-actions">
-          <Link to="/payments" className="btn btn-secondary">
+        <div className="dashboard-hero-actions">
+          <Link to="/payments" className="btn hero-btn-ghost">
             Payment History
           </Link>
-          <Link to="/admissions" className="btn btn-primary">
-            Record Payments
+          <Link to="/admissions" className="btn hero-btn-white">
+            Record Payments →
           </Link>
         </div>
       </div>
@@ -63,6 +67,7 @@ export default function AccountsDashboard() {
           value={formatINR(data.confirmed_admission_value)}
           hint={`${data.confirmed_admissions_count} confirmed admissions`}
           accent="primary"
+          featured
           icon={I.card}
         />
         <StatCard
@@ -105,10 +110,7 @@ export default function AccountsDashboard() {
               <div className="card-caption">Breakdown across confirmed admissions</div>
             </div>
           </div>
-          <div
-            className="card-body"
-            style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}
-          >
+          <div className="card-body mini-stats-3">
             <StatCard label="Pending" value={data.unpaid_count} accent="danger" />
             <StatCard label="Partial" value={data.partial_count} accent="warning" />
             <StatCard label="Fully Paid" value={data.paid_count} accent="success" />
@@ -145,7 +147,7 @@ export default function AccountsDashboard() {
               <tbody>
                 {pendingAdmissions.map((a) => (
                   <tr key={a.id}>
-                    <td><strong>{a.admission_ref}</strong></td>
+                    <td><span className="code-pill code-pill--navy">{a.admission_ref}</span></td>
                     <td>{a.student_name}</td>
                     <td>{a.course_name}</td>
                     <td className="tabular">{formatINR(a.agreed_fee)}</td>
@@ -193,7 +195,7 @@ export default function AccountsDashboard() {
                 {data.recent_payments.map((p) => (
                   <tr key={p.id}>
                     <td>
-                      <strong>{p.receipt_no}</strong>
+                      <span className="code-pill">{p.receipt_no}</span>
                     </td>
                     <td className="tabular">{p.admission_ref}</td>
                     <td>{p.student_name}</td>

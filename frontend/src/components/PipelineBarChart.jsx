@@ -1,13 +1,13 @@
 import { useState } from "react";
 
-const STATUS_COLORS = {
-  NEW: "#2563EB",
-  CONTACTED: "#4F46E5",
-  INTERESTED: "#16A34A",
-  FOLLOW_UP_REQUIRED: "#D97706",
-  NOT_INTERESTED: "#94A3B8",
-  LOST: "#DC2626",
-  ADMISSION_CONFIRMED: "#15803D",
+const STATUS_PALETTE = {
+  NEW: { top: "#38BDF8", bottom: "#0284C7" },
+  CONTACTED: { top: "#3B82F6", bottom: "#1E40AF" },
+  INTERESTED: { top: "#34D399", bottom: "#059669" },
+  FOLLOW_UP_REQUIRED: { top: "#FBBF24", bottom: "#D97706" },
+  NOT_INTERESTED: { top: "#CBD5E1", bottom: "#64748B" },
+  LOST: { top: "#F87171", bottom: "#DC2626" },
+  ADMISSION_CONFIRMED: { top: "#22C55E", bottom: "#15803D" },
 };
 
 const SHORT_LABELS = {
@@ -30,22 +30,31 @@ export default function PipelineBarChart({ items = [] }) {
   }
 
   const width = 560;
-  const height = 220;
-  const padL = 34;
+  const height = 224;
+  const padL = 36;
   const padR = 12;
-  const padT = 18;
+  const padT = 26;
   const padB = 34;
   const chartW = width - padL - padR;
   const chartH = height - padT - padB;
   const step = chartW / items.length;
-  const barW = Math.min(44, step * 0.56);
+  const barW = Math.min(46, step * 0.56);
   const gridTicks = [0, 0.25, 0.5, 0.75, 1];
 
   return (
     <div className="vchart-wrap">
-      {hovered && (
+      {hovered ? (
         <div className="vchart-tooltip tabular">
+          <span
+            className="vchart-tooltip-dot"
+            style={{ background: (STATUS_PALETTE[hovered.status] || STATUS_PALETTE.CONTACTED).top }}
+            aria-hidden="true"
+          />
           <strong>{hovered.label}</strong>: {hovered.count} ({Math.round((hovered.count / total) * 100)}%)
+        </div>
+      ) : (
+        <div className="vchart-meta-pill tabular">
+          Total Pipeline: <strong>{total}</strong>
         </div>
       )}
       <svg
@@ -54,12 +63,32 @@ export default function PipelineBarChart({ items = [] }) {
         role="img"
         aria-label="Enquiry pipeline distribution bar chart"
       >
+        <defs>
+          {items.map((item) => {
+            const pal = STATUS_PALETTE[item.status] || STATUS_PALETTE.CONTACTED;
+            return (
+              <linearGradient key={item.status} id={`ef-pipe-${item.status}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={pal.top} />
+                <stop offset="100%" stopColor={pal.bottom} />
+              </linearGradient>
+            );
+          })}
+        </defs>
+
         {gridTicks.map((t) => {
           const y = padT + chartH * (1 - t);
           return (
             <g key={t}>
-              <line x1={padL} y1={y} x2={width - padR} y2={y} stroke="#E2E8F0" strokeWidth="1" />
-              <text x={padL - 8} y={y + 4} textAnchor="end" fill="#64748B" fontSize="10.5">
+              <line
+                x1={padL}
+                y1={y}
+                x2={width - padR}
+                y2={y}
+                stroke={t === 0 ? "#CBD5E1" : "#DCE7F5"}
+                strokeWidth="1"
+                strokeDasharray={t === 0 ? undefined : "4 4"}
+              />
+              <text x={padL - 9} y={y + 4} textAnchor="end" fill="#64748B" fontSize="10.5" fontWeight="500">
                 {Math.round(maxCount * t)}
               </text>
             </g>
@@ -68,10 +97,9 @@ export default function PipelineBarChart({ items = [] }) {
 
         {items.map((item, idx) => {
           const count = item.count || 0;
-          const bh = Math.max(count > 0 ? 4 : 0, (count / maxCount) * chartH);
+          const bh = Math.max(count > 0 ? 6 : 0, (count / maxCount) * chartH);
           const x = padL + idx * step + (step - barW) / 2;
           const y = padT + chartH - bh;
-          const fill = STATUS_COLORS[item.status] || "#2563EB";
           const isActive = hovered?.status === item.status;
 
           return (
@@ -82,20 +110,31 @@ export default function PipelineBarChart({ items = [] }) {
               style={{ cursor: "pointer" }}
             >
               <rect
+                x={padL + idx * step + 3}
+                y={padT}
+                width={Math.max(0, step - 6)}
+                height={chartH}
+                rx="8"
+                fill="#EFF6FF"
+                opacity={isActive ? 0.9 : 0}
+                style={{ transition: "opacity 0.16s ease" }}
+              />
+              <rect
                 x={x}
                 y={y}
                 width={barW}
                 height={bh}
-                rx="5"
-                fill={fill}
-                opacity={hovered && !isActive ? 0.45 : 0.94}
+                rx="8"
+                fill={`url(#ef-pipe-${item.status})`}
+                opacity={hovered && !isActive ? 0.38 : 1}
+                style={{ transition: "opacity 0.16s ease" }}
               />
               {count > 0 && (
-                <text x={x + barW / 2} y={y - 5} textAnchor="middle" fill="#172033" fontSize="11" fontWeight="600">
+                <text x={x + barW / 2} y={y - 7} textAnchor="middle" fill="#172554" fontSize="11.5" fontWeight="700">
                   {count}
                 </text>
               )}
-              <text x={x + barW / 2} y={height - 12} textAnchor="middle" fill="#64748B" fontSize="10.5">
+              <text x={x + barW / 2} y={height - 11} textAnchor="middle" fill={isActive ? "#172554" : "#536580"} fontSize="10.5" fontWeight={isActive ? "700" : "500"}>
                 {SHORT_LABELS[item.status] || item.label}
               </text>
             </g>

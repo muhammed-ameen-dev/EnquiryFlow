@@ -70,11 +70,11 @@
 
 - `context/AuthContext.jsx` — Login, logout, token restore via `/auth/me/`.
 - `services/api.js` & `endpoints.js` — Centralized Axios instance and typed endpoint wrappers.
-- `layouts/AppLayout.jsx` — Shared navy sidebar, role-aware navigation, topbar, responsive mobile drawer.
-- `components/` — `StatCard`, `StatusBadge`, `Modal`, `ReceiptModal` (printable receipt view), `ProgressBar`, `AlertBanner`, `RoleGuard`.
-- `pages/dashboards/` — `DirectorDashboard`, `AdminDashboard`, `ManagerDashboard`, `CounsellorDashboard`, `AccountsDashboard`.
-- `pages/` — `LoginPage`, `EnquiriesPage`, `EnquiryDetailPage`, `FollowUpsPage`, `AdmissionsPage`, `PaymentsPage`, `CoursesPage`, `UsersPage`.
-- `styles/` — `tokens.css` (design tokens), `global.css` (layout, cards, tables, forms, responsive & `@media print` receipt rules).
+- `layouts/AppLayout.jsx` — Deep-to-royal blue collapsible sidebar with white graduation-cap lockup and floating white active nav pill, role-aware navigation, translucent topbar with breadcrumb and profile dropdown, responsive mobile drawer.
+- `components/` — `BrandLogo`, `InstituteBuildingIllustration`, `StatCard` (including featured focal KPI mode), `StatusBadge`, `Modal`, `ReceiptModal` (single-page A4 printable receipt), `PipelineBarChart`, `MonthlyTrendChart`, `CollectionDonut`, `ProgressBar`, `AlertBanner`, `RoleGuard`.
+- `pages/dashboards/` — `DirectorDashboard`, `AdminDashboard`, `ManagerDashboard`, `CounsellorDashboard`, `AccountsDashboard` (each with sky-blue hero welcome banner and role-specific data).
+- `pages/` — `LoginPage` (sky-and-cloud two-column layout), `EnquiriesPage`, `EnquiryDetailPage`, `FollowUpsPage`, `AdmissionsPage`, `PaymentsPage`, `CoursesPage`, `UsersPage`.
+- `styles/` — `tokens.css` (Sky & Royal Blue design tokens, `Plus Jakarta Sans` + `Inter`), `global.css` (layout, hero banners, cards, tables, forms, responsive breakpoints & single-page A4 `@media print` receipt rules).
 
 ---
 

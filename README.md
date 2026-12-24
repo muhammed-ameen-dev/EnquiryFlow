@@ -1,89 +1,105 @@
-# EnquiryFlow — Coaching Institute Enquiry & Admission CRM
+# EnquiryFlow
 
-A full-stack CRM prototype built for **Nippon Toyota's Software Development Internship Assignment** (**Scenario 2: Coaching Institute Enquiries**).
+**Coaching Institute Enquiry & Admission Management CRM**
+
+EnquiryFlow is a full-stack web application built for **Scenario 2: Coaching Institute Enquiries** of the Nippon Toyota Software Development assignment (*Scenario 1: Appliance service contracts* is excluded).
 
 ---
 
-## Business Problem & Selected Scenario
+## Business Problem
 
-- **Selected Scenario:** **Scenario 2 — Coaching Institute Enquiries** (*Scenario 1 is excluded*).
-- **Problem:** A coaching institute has four admission counsellors who record walk-in and phone enquiries on paper or personal phones. Many enquiries are never followed up, leaving the Director unable to tell how many enquiries become admissions or which counsellor is closing well.
-- **Note on PDF scope:** Authentication, deployment, and visual polish are *not* required by the official PDF. Staff login and five-role access control are implemented based on additional mentor guidance.
+A coaching institute with four admission counsellors records walk-in and phone course enquiries on paper or personal phones. Many enquiries are never followed up, leaving the Director without clear visibility into how many enquiries convert into admissions or which counsellor is closing effectively.
 
-## Objectives
-1. Centralise walk-in, phone, website, and referral enquiries.
-2. Assign enquiries manually to four counsellors and reassign unattended leads.
-3. Track interactions, parent feedback, and upcoming/overdue follow-ups.
-4. Separate `Interested` leads from confirmed admissions with fee snapshots.
-5. Record manual full/partial payments, prevent overpayment, and generate printable receipts.
-6. Give management accurate, live database-derived dashboards.
+EnquiryFlow centralises enquiry registration, counsellor assignment, follow-up tracking, admission conversion, manual admission payment recording, and role-specific dashboards in one application.
 
-## Main Features & Five Roles
-- **Director (Read-Only):** Executive dashboard, all enquiries, total admissions, conversion rate, counsellor performance, distinct admission value / collected payments / outstanding fees, payment ledger.
-- **Admin:** User & role management (activate/deactivate + token revocation), course CRUD (`409` delete protection), enquiry CRUD, assign & reassign.
-- **Admission Manager:** Team dashboard across all four counsellors, workload & unattended lead visibility, assign & reassign, follow-up monitoring.
-- **Admission Counsellor (×4):** Own dashboard, add enquiries (auto-assigned), private scoped enquiry view, interactions & feedback, follow-up scheduling/rescheduling, admission conversion.
-- **Accounts Staff:** Confirmed admissions, manual full/partial payment recording (overpayment blocked), outstanding balances, payment history with date/method/search filters, printable payment receipts.
+> **Assignment Scope Note:** Authentication, deployment, and visual polish are not required by the official PDF. Staff login and the five-role permission model are implemented to support additional business requirements for this prototype.
+
+---
+
+## Main Features & Modules
+
+- **Authentication & Role-Based Access Control:** Five distinct roles enforced server-side with DRF `TokenAuthentication` and immediate token revocation on logout or account deactivation.
+- **Staff Management (Admin):** Create, edit, search, filter, activate, and deactivate staff and counsellor accounts with self-deactivation protection.
+- **Course Management:** Manage coaching courses (name, code, duration, fee, active status) with deletion protection (`409 Conflict`) for courses referenced by existing enquiries or admissions.
+- **Enquiry Management:** Centralised register supporting walk-in, phone, website, and referral enquiries, search and multi-filtering, and privacy-masked duplicate phone warnings (`409 POSSIBLE_DUPLICATE`).
+- **Lead Assignment & Reassignment:** Counsellor-created enquiries auto-assign to their creator; Admin/Manager-created enquiries start unassigned. Admin and Admission Manager can assign or reassign leads with an audit trail (`EnquiryAssignment`), automatically transferring pending follow-ups.
+- **Follow-up & Interaction Tracking:** Log parent/student calls, notes, and feedback; schedule, reschedule, and complete follow-ups across `Overdue`, `Upcoming`, `Today`, and `Completed` queues; highlight unattended leads.
+- **Admission Conversion:** Explicit conversion from `Interested` to `Admission Confirmed` (`OneToOne` `Admission` record), snapshotting the course fee (`agreed_fee`), preventing duplicate conversions (`409`), and auto-cancelling remaining pending follow-ups.
+- **Payments & Printable Receipts:** Record manual full and partial admission payments (Cash, UPI, Bank Transfer, Card) with atomic overpayment protection, immutable payment history, dynamic outstanding balance calculation, and clean single-page A4 printable receipts (`ReceiptModal`).
+- **Role-Specific Dashboards:** Live ORM-aggregated dashboards for all five roles, separating **Confirmed Admission Value**, **Collected Payments**, and **Outstanding Fees**, plus interactive SVG charts (`PipelineBarChart`, `MonthlyTrendChart`, `CollectionDonut`).
+
+### Five User Roles
+
+| Role | Responsibilities |
+| :--- | :--- |
+| **Director** | Read-only executive dashboard, all enquiries, total admissions, conversion rate, counsellor performance, pending follow-ups, admission value, collected payments, outstanding fees, and payment ledger |
+| **Admin** | Staff account and role management, course management, enquiry management, and lead assignment/reassignment |
+| **Admission Manager** | Team dashboard across all four counsellors, workload monitoring, unassigned/unattended lead reassignment, and follow-up supervision |
+| **Admission Counsellor (×4)** | Personal dashboard, register enquiries (auto-assigned), private access to assigned enquiries only, log interactions and feedback, manage follow-ups, and convert `Interested` enquiries to admissions |
+| **Accounts Staff** | Confirmed admissions, manual full/partial payment recording, outstanding balance tracking, payment history, and printable fee receipts |
+
+---
 
 ## Technology Stack
-- **Frontend:** React 18, JavaScript, Vite 6, React Router 6, Axios, Plain CSS
+
+- **Frontend:** React 18, JavaScript, Vite 6, React Router 6, Axios, CSS
 - **Backend:** Python 3.11, Django 5.2, Django REST Framework 3.16, `django-cors-headers`, `python-dotenv`
 - **Database:** SQLite (`backend/db.sqlite3`, `TIME_ZONE = "Asia/Kolkata"`)
-- **Authentication:** DRF built-in `TokenAuthentication` *(note: opaque DB token, **not JWT**)* + server-side RBAC
+- **Authentication:** DRF built-in `TokenAuthentication`
 
 ---
 
-## Project Structure
+## Project Architecture Overview
+
+```text
+React 18 + Vite (:5173)  ──[Axios + Authorization: Token <key>]──▶  Django 5.2 + DRF (:8000)  ──[ORM]──▶  SQLite (db.sqlite3)
+```
 
 ```text
 EnquiryFlow/
 ├── backend/
-│   ├── config/                # settings.py, urls.py, wsgi.py
+│   ├── config/                 # Django settings, root URLs, WSGI
 │   ├── apps/
-│   │   ├── accounts/          # Custom User, Token auth, RBAC, seed_data
-│   │   ├── courses/           # Course CRUD & safe deletion
-│   │   ├── enquiries/         # Enquiries, assignments, interactions, follow-ups, tests
-│   │   ├── admissions/        # Admissions (fee snapshot) & immutable payment ledger
-│   │   └── dashboard/         # 5 read-only ORM-aggregated dashboards
+│   │   ├── accounts/           # Custom User (5 roles), Token auth, RBAC, seed_data
+│   │   ├── courses/            # Course catalog CRUD & safe deletion
+│   │   ├── enquiries/          # Enquiries, assignments, interactions, follow-ups, tests
+│   │   ├── admissions/         # Admissions (fee snapshot) & immutable payment ledger
+│   │   └── dashboard/          # Five read-only ORM-aggregated dashboard views
 │   ├── requirements.txt
 │   ├── .env.example
 │   └── manage.py
 ├── frontend/
 │   ├── src/
-│   │   ├── components/        # StatCard, StatusBadge, Modal, ReceiptModal, ProgressBar, AlertBanner, RoleGuard
-│   │   ├── context/           # AuthContext
-│   │   ├── layouts/           # AppLayout (sidebar + topbar)
-│   │   ├── pages/             # Login, 5 dashboards, CRM & finance pages
-│   │   ├── services/          # api.js, endpoints.js
-│   │   ├── styles/            # tokens.css, global.css (@media print)
-│   │   └── utils/             # formatters.js
+│   │   ├── components/         # Shared UI, modals, ReceiptModal, SVG charts, RoleGuard
+│   │   ├── context/            # AuthContext
+│   │   ├── layouts/            # AppLayout (sidebar, topbar, profile menu, mobile drawer)
+│   │   ├── pages/              # Login, 5 dashboards, CRM, admissions, payments, courses, staff
+│   │   ├── services/           # Axios client (api.js) and endpoint wrappers (endpoints.js)
+│   │   ├── styles/             # Clean Blue design tokens and global/print stylesheets
+│   │   └── utils/              # Formatters and role constants
+│   ├── index.html
 │   ├── package.json
 │   └── package-lock.json
 ├── documentation/
-│   ├── approach-and-design.md          # Official PDF brief approach & design note
-│   ├── requirement-coverage.md         # PDF + mentor coverage matrix
-│   ├── interview-guide.md              # Technical interview prep & Q&As
-│   ├── approach-and-assumptions.md     # Consolidated assumptions & exclusions
-│   ├── system-architecture.md          # Detailed architecture & API map
-│   ├── requirements-and-assumptions.md # Phase 1 detailed draft
-│   ├── test-report.md                  # Consolidated final QA & test report
-│   └── approach-and-design-note.md     # Prior design note draft
+│   ├── approach-and-design.md  # Official clarifying questions, assumptions, design decisions & exclusions
+│   └── system-architecture.md  # Database entities, REST API map, and frontend structure
+├── .gitignore
 └── README.md
 ```
 
-## Database Overview (8 Relational Models)
-`accounts.User` (custom `AbstractUser` + `TextChoices` role) · `courses.Course` · `enquiries.Enquiry` · `enquiries.EnquiryAssignment` · `enquiries.Interaction` · `enquiries.FollowUp` · `admissions.Admission` (`OneToOne`, `agreed_fee` snapshot) · `admissions.Payment` (immutable ledger).
+### Core Database Models (8)
+`accounts.User` · `courses.Course` · `enquiries.Enquiry` · `enquiries.EnquiryAssignment` · `enquiries.Interaction` · `enquiries.FollowUp` · `admissions.Admission` · `admissions.Payment`
 
 ---
 
-## Local Installation & Setup (Windows PowerShell)
+## Installation & Setup (Windows PowerShell)
 
 ### 1. Backend Setup
 ```powershell
 cd backend
 py -3.11 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env   # optional — defaults work for local dev
+Copy-Item .env.example .env   # optional — local defaults are configured
 .venv\Scripts\python.exe manage.py migrate
 .venv\Scripts\python.exe manage.py seed_data
 .venv\Scripts\python.exe manage.py runserver 8000
@@ -97,73 +113,68 @@ npm run dev
 ```
 
 ### Application URLs
-- **Frontend UI:** `http://localhost:5173` (Login: `http://localhost:5173/login`)
+- **Frontend:** `http://localhost:5173/login`
 - **Backend REST API:** `http://localhost:8000/api/`
 - **Django Admin:** `http://localhost:8000/admin/`
 
-### Environment Configuration (`backend/.env.example`)
-- `DJANGO_SECRET_KEY` — set a random secret for production (fallback dev key exists locally)
-- `DJANGO_DEBUG` — `True` for local dev (`False` in production)
+### Environment Variables (`backend/.env.example`)
+- `DJANGO_SECRET_KEY` — secret key (a development fallback exists for local setup; replace in production)
+- `DJANGO_DEBUG` — `True` for local development (`False` in production)
 - `DJANGO_ALLOWED_HOSTS` — `localhost,127.0.0.1`
 - `CORS_ALLOWED_ORIGINS` — `http://localhost:5173,http://127.0.0.1:5173`
 
-*(Frontend optional env: `VITE_API_BASE_URL`, defaults to `http://localhost:8000/api`.)*
+Optional frontend variable: `VITE_API_BASE_URL` (defaults to `http://localhost:8000/api`).
 
 ---
 
-## Seeded Demo Accounts (Local Prototype Only)
-Password for all seeded demo accounts: **`Demo@123`** *(change or disable before any real deployment)*
+## Demo Accounts (Local Prototype Only)
 
-| Username | Role | Access Scope |
+Password for all seeded demo accounts: **`Demo@123`** *(local demonstration only — change or disable before any production deployment).*
+
+| Username | Display Name | Role |
 | :--- | :--- | :--- |
-| `director` | Director | Read-only executive metrics, counsellor performance, payment ledger |
-| `admin` | Admin | Users, roles, courses, enquiries, assign & reassign |
-| `manager` | Admission Manager | Team enquiries, follow-ups, assign & reassign unattended leads |
-| `counsellor1`–`counsellor4` | Admission Counsellor | Anjali Thomas, Karthik Raj, Sneha Verma, Fahad Ali (own leads only) |
-| `accounts` | Accounts Staff | Confirmed admissions, manual payments, history & receipts |
+| `director` | Ramesh Menon | Director |
+| `admin` | Priya Nair | Admin |
+| `manager` | Muhammad Ameen | Admission Manager |
+| `counsellor1` | Anjali Thomas | Admission Counsellor |
+| `counsellor2` | Karthik Raj | Admission Counsellor |
+| `counsellor3` | Sneha Verma | Admission Counsellor |
+| `counsellor4` | Fahad Ali | Admission Counsellor |
+| `accounts` | Meera Pillai | Accounts Staff |
 
 ---
 
-## Testing & Verification Commands
+## Execution & Check Commands
+
 ```powershell
-# Django system checks & migrations
+# Start backend (from project root)
+backend\.venv\Scripts\python.exe backend\manage.py runserver 8000
+
+# Start frontend (from frontend/)
+npm run dev
+
+# Django system check & migration verification
 backend\.venv\Scripts\python.exe backend\manage.py check
 backend\.venv\Scripts\python.exe backend\manage.py makemigrations --check --dry-run
 
-# Backend automated API tests (7/7 PASS)
+# Backend automated tests
 backend\.venv\Scripts\python.exe backend\manage.py test apps.enquiries.tests
 
-# Frontend production build (117 modules, 1.40s, 0 errors — PASS)
+# Frontend production build
 cd frontend
 npm run build
 ```
 
-**Verification Status:**
-- **Automated backend/API/HTTP/SPA/build checks:** **PASS** (`7/7` Django tests, `19/19` live HTTP/SPA/RBAC checks, `6/6` edge-case checks, `8/8` DB credential checks, all `6` admission balance checks, `npm run build` OK). See [test-report.md](documentation/test-report.md).
-- **Interactive Chrome browser click-through & print preview:** **BLOCKED / PENDING MANUAL** (Chrome remote debugging and Playwright were unavailable in this environment). Test manually at `http://localhost:5173/login` before final submission.
+---
+
+## Official Assignment Documentation
+
+- **[Approach, Clarifying Questions & Assumptions](documentation/approach-and-design.md)** — Scenario 2 problem summary, 12 clarifying questions with adopted assumptions, system design decisions, and deliberately excluded scope.
+- **[System Architecture & API Map](documentation/system-architecture.md)** — Relational schema, REST endpoint reference, authentication flow, and frontend module overview.
 
 ---
 
-## GitHub Repository Preparation
-Target repository name: **`coaching-institute-crm`** (local branch `main`, **no remote configured yet**).
-
-```powershell
-git remote add origin https://github.com/<your-username>/coaching-institute-crm.git
-git push -u origin main
-```
-
-`.gitignore` excludes `.venv/`, `db.sqlite3`, `.env`, `node_modules/`, `dist/`, and `__pycache__/`.
-
----
-
-## Known Limitations
-- DRF tokens are stored in `localStorage` without automatic expiry rotation (suitable for local prototype; logout/deactivation revokes immediately server-side).
-- Hardcoded demo password (`Demo@123`) and insecure fallback `SECRET_KEY` exist for zero-friction local setup — **must** be replaced for production.
-- SQLite is intended for single-instance local use.
-- Python-side normalized phone scan works cleanly at prototype scale but should use an indexed DB column at high volume.
-
-## Future Improvements
-- PostgreSQL, HTTPS, `DJANGO_DEBUG=False`, env-only secret key, and `HttpOnly` cookie/rotated auth.
-- Automated WhatsApp/SMS/email follow-up reminders.
-- CSV report exports & server-generated PDF receipts.
-- Scholarship/discount handling and batch/academic-year tagging if required.
+## Repository Notes
+- Target repository: `https://github.com/muhammed-ameen-dev/EnquiryFlow.git`
+- `.gitignore` excludes `.venv/`, `db.sqlite3`, `.env`, `node_modules/`, `dist/`, and `__pycache__/`.
+- Known prototype trade-offs (documented in `documentation/approach-and-design.md`): DRF tokens stored in `localStorage` without rotation, local fallback `DJANGO_SECRET_KEY`, `DEBUG=True` default, SQLite single-instance storage, and manual payment/receipt recording without external payment gateways or messaging integrations.

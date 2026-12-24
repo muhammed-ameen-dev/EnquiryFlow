@@ -1,4 +1,5 @@
 import { Navigate } from "react-router-dom";
+import BrandLogo from "./BrandLogo";
 import { useAuth } from "../context/AuthContext";
 import { ROLE_HOME } from "../utils/formatters";
 
@@ -7,8 +8,16 @@ export default function RoleGuard({ allowedRoles, children }) {
 
   if (loading) {
     return (
-      <div style={{ padding: 48, textAlign: "center", color: "var(--text-muted)" }}>
-        Loading EnquiryFlow...
+      <div className="brand-loading-screen" role="status" aria-live="polite">
+        <BrandLogo size={46} />
+        <div className="brand-loading-wordmark">
+          <span className="brand-word-enquiry">Enquiry</span>
+          <span className="brand-word-flow">Flow</span>
+        </div>
+        <div className="brand-loading-bar" aria-hidden="true">
+          <span />
+        </div>
+        <div className="brand-loading-text">Loading your workspace...</div>
       </div>
     );
   }

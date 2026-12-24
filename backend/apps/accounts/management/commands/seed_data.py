@@ -24,7 +24,7 @@ class Command(BaseCommand):
         users_spec = [
             ("director", "director@enquiryflow.in", "Ramesh", "Menon", "9847001001", User.Role.DIRECTOR),
             ("admin", "admin@enquiryflow.in", "Priya", "Nair", "9847001002", User.Role.ADMIN),
-            ("manager", "manager@enquiryflow.in", "Arun", "Krishnan", "9847001003", User.Role.ADMISSION_MANAGER),
+            ("manager", "manager@enquiryflow.in", "Muhammad", "Ameen", "9847001003", User.Role.ADMISSION_MANAGER),
             ("counsellor1", "anjali@enquiryflow.in", "Anjali", "Thomas", "9847001011", User.Role.COUNSELLOR),
             ("counsellor2", "karthik@enquiryflow.in", "Karthik", "Raj", "9847001012", User.Role.COUNSELLOR),
             ("counsellor3", "sneha@enquiryflow.in", "Sneha", "Verma", "9847001013", User.Role.COUNSELLOR),

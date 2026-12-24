@@ -34,28 +34,32 @@ export default function AdminDashboard() {
   }, []);
 
   if (error) return <AlertBanner type="error" message={error} />;
-  if (!data) return <div className="empty-state">Loading admin console...</div>;
+  if (!data) return <div className="empty-state loading-state">Loading admin console...</div>;
 
   const counsellorRole = data.role_counts.find((r) => r.role === "COUNSELLOR")?.count ?? 0;
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Admin Console</h1>
-          <p className="page-subtitle">
-            Welcome, {user?.first_name || user?.full_name}. Manage staff accounts, courses, and enquiry assignments.
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-content">
+          <div className="hero-eyebrow">
+            <span className="hero-eyebrow-dot" aria-hidden="true" />
+            Administration • System Console
+          </div>
+          <h1 className="dashboard-hero-title">Admin Console</h1>
+          <p className="dashboard-hero-subtitle">
+            Welcome, {user?.first_name || user?.full_name}. Manage staff accounts, course catalogues, and enquiry assignments.
           </p>
         </div>
-        <div className="header-actions">
-          <Link to="/users" className="btn btn-secondary">
+        <div className="dashboard-hero-actions">
+          <Link to="/users" className="btn hero-btn-ghost">
             Manage Staff
           </Link>
-          <Link to="/courses" className="btn btn-secondary">
-            Manage Courses
+          <Link to="/courses" className="btn hero-btn-ghost">
+            Courses
           </Link>
-          <Link to="/enquiries" className="btn btn-primary">
-            View Enquiries
+          <Link to="/enquiries" className="btn hero-btn-white">
+            View Enquiries →
           </Link>
         </div>
       </div>
@@ -66,6 +70,7 @@ export default function AdminDashboard() {
           value={data.total_users}
           hint={`${data.active_users} active • ${counsellorRole} counsellors`}
           accent="primary"
+          featured
           icon={I.users}
         />
         <StatCard
@@ -160,7 +165,7 @@ export default function AdminDashboard() {
               <tbody>
                 {recentEnquiries.map((e) => (
                   <tr key={e.id}>
-                    <td><Link to={`/enquiries/${e.id}`}><strong>{e.enquiry_code}</strong></Link></td>
+                    <td><Link to={`/enquiries/${e.id}`} className="code-pill">{e.enquiry_code}</Link></td>
                     <td>{e.student_name}</td>
                     <td>{e.course_name}</td>
                     <td>{e.assigned_counsellor_name || <span className="badge badge-warning">Unassigned</span>}</td>

@@ -1,3 +1,4 @@
+import BrandLogo from "./BrandLogo";
 import Modal from "./Modal";
 import { formatDate, formatINR } from "../utils/formatters";
 
@@ -38,12 +39,11 @@ export default function ReceiptModal({ payment, onClose }) {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div className="brand-mark" style={{ width: 40, height: 40 }}>
-              EF
-            </div>
+            <BrandLogo size={40} />
             <div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: "var(--text-heading)" }}>
-                EnquiryFlow
+              <div style={{ fontSize: 18, fontWeight: 700, color: "var(--text-heading)", letterSpacing: "-0.02em" }}>
+                <span className="brand-word-enquiry">Enquiry</span>
+                <span className="brand-word-flow">Flow</span>
               </div>
               <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
                 Coaching Institute — Official Admission Fee Receipt

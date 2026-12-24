@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import BrandLogo from "../components/BrandLogo";
 import { useAuth } from "../context/AuthContext";
 import { ROLE_HOME } from "../utils/formatters";
 
@@ -178,9 +179,13 @@ export default function AppLayout({ children }) {
 
       <aside className={`sidebar ${sidebarOpen ? "open" : ""}`} aria-label="Main navigation">
         <div className="sidebar-brand">
-          <div className="brand-mark">EF</div>
+          <BrandLogo variant="hero" size={30} className="sidebar-cap-icon" />
+          <span className="sidebar-brand-sep" aria-hidden="true" />
           <div className="brand-text">
-            <div className="brand-title">EnquiryFlow</div>
+            <div className="brand-title">
+              <span className="sidebar-word-enquiry">Enquiry</span>
+              <span className="sidebar-word-flow">Flow</span>
+            </div>
             <div className="brand-subtitle">Institute CRM</div>
           </div>
         </div>
@@ -243,6 +248,12 @@ export default function AppLayout({ children }) {
 
           <div className="topbar-right">
             <span className="topbar-date">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
               {new Date().toLocaleDateString("en-IN", {
                 weekday: "short",
                 day: "numeric",
@@ -264,7 +275,9 @@ export default function AppLayout({ children }) {
                   <span className="topbar-user-name">{user?.full_name}</span>
                   <span className="topbar-user-role">{user?.role_display}</span>
                 </span>
-                {ICONS.chevron}
+                <span className={`topbar-chevron ${menuOpen ? "open" : ""}`} aria-hidden="true">
+                  {ICONS.chevron}
+                </span>
               </button>
 
               {menuOpen && (

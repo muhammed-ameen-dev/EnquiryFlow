@@ -33,22 +33,26 @@ export default function CounsellorDashboard() {
   }, []);
 
   if (error) return <AlertBanner type="error" message={error} />;
-  if (!data) return <div className="empty-state">Loading your workspace...</div>;
+  if (!data) return <div className="empty-state loading-state">Loading your workspace...</div>;
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Welcome, {user?.first_name || user?.full_name}.</h1>
-          <p className="page-subtitle">
-            Focus on your assigned enquiries, timely callbacks, and converting interested students.
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-content">
+          <div className="hero-eyebrow">
+            <span className="hero-eyebrow-dot" aria-hidden="true" />
+            Counsellor Workspace
+          </div>
+          <h1 className="dashboard-hero-title">Welcome, {user?.first_name || user?.full_name}.</h1>
+          <p className="dashboard-hero-subtitle">
+            Focus on your assigned enquiries, timely callbacks, and converting interested students into admissions.
           </p>
         </div>
-        <div className="header-actions">
-          <Link to="/follow-ups?bucket=overdue" className="btn btn-secondary">
+        <div className="dashboard-hero-actions">
+          <Link to="/follow-ups?bucket=overdue" className="btn hero-btn-ghost">
             Overdue ({data.overdue_follow_ups_count})
           </Link>
-          <Link to="/enquiries?new=true" className="btn btn-primary">
+          <Link to="/enquiries?new=true" className="btn hero-btn-white">
             + Add Enquiry
           </Link>
         </div>
@@ -60,6 +64,7 @@ export default function CounsellorDashboard() {
           value={data.my_assigned}
           hint={`${data.my_new} new • ${data.my_interested} interested`}
           accent="primary"
+          featured
           icon={I.lead}
         />
         <StatCard
@@ -191,7 +196,7 @@ export default function CounsellorDashboard() {
               <tbody>
                 {myRecent.map((e) => (
                   <tr key={e.id}>
-                    <td><Link to={`/enquiries/${e.id}`}><strong>{e.enquiry_code}</strong></Link></td>
+                    <td><Link to={`/enquiries/${e.id}`} className="code-pill">{e.enquiry_code}</Link></td>
                     <td>{e.student_name}</td>
                     <td className="tabular">{e.phone}</td>
                     <td>{e.course_name}</td>

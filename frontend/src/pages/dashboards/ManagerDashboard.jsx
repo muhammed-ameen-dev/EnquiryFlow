@@ -15,6 +15,15 @@ const I = {
   trend: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" /></svg>,
 };
 
+function initialsOf(name) {
+  return (name || "C")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join("");
+}
+
 export default function ManagerDashboard() {
   const { user } = useAuth();
   const [data, setData] = useState(null);
@@ -37,23 +46,27 @@ export default function ManagerDashboard() {
   }, []);
 
   if (error) return <AlertBanner type="error" message={error} />;
-  if (!data) return <div className="empty-state">Loading team performance...</div>;
+  if (!data) return <div className="empty-state loading-state">Loading team performance...</div>;
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Team Performance</h1>
-          <p className="page-subtitle">
-            Welcome, {user?.first_name || user?.full_name}. Monitor all four counsellors, distribute leads, and prevent missed follow-ups.
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-content">
+          <div className="hero-eyebrow">
+            <span className="hero-eyebrow-dot" aria-hidden="true" />
+            Team Supervision • 4 Counsellors
+          </div>
+          <h1 className="dashboard-hero-title">Team Performance</h1>
+          <p className="dashboard-hero-subtitle">
+            Welcome, {user?.full_name || user?.first_name}. Monitor counsellor workloads, distribute leads, and keep follow-ups on schedule.
           </p>
         </div>
-        <div className="header-actions">
-          <Link to="/enquiries?unassigned=true" className="btn btn-secondary">
+        <div className="dashboard-hero-actions">
+          <Link to="/enquiries?unassigned=true" className="btn hero-btn-ghost">
             Unassigned ({data.unassigned_enquiries})
           </Link>
-          <Link to="/follow-ups?bucket=overdue" className="btn btn-primary">
-            Overdue Follow-ups ({data.overdue_follow_ups})
+          <Link to="/follow-ups?bucket=overdue" className="btn hero-btn-white">
+            Overdue Follow-ups ({data.overdue_follow_ups}) →
           </Link>
         </div>
       </div>
@@ -64,6 +77,7 @@ export default function ManagerDashboard() {
           value={data.team_enquiries}
           hint={`${data.confirmed_admissions} confirmed admissions`}
           accent="primary"
+          featured
           icon={I.team}
         />
         <StatCard
@@ -161,11 +175,12 @@ export default function ManagerDashboard() {
                 return (
                   <tr key={c.id}>
                     <td>
-                      <Link to={`/enquiries?assigned_counsellor=${c.id}`}>
-                        <strong>{c.full_name}</strong>
+                      <Link to={`/enquiries?assigned_counsellor=${c.id}`} className="table-person" style={{ textDecoration: "none" }}>
+                        <span className="ef-avatar-sm" aria-hidden="true">{initialsOf(c.full_name)}</span>
+                        <strong style={{ color: "var(--navy)" }}>{c.full_name}</strong>
                       </Link>
                     </td>
-                    <td className="tabular">{c.total_enquiries}</td>
+                    <td className="tabular" style={{ fontWeight: 600 }}>{c.total_enquiries}</td>
                     <td className="tabular">{c.open_enquiries}</td>
                     <td className="tabular" style={{ color: "var(--green-dark)", fontWeight: 700 }}>
                       {c.confirmed_admissions}
@@ -174,12 +189,20 @@ export default function ManagerDashboard() {
                       {c.overdue_follow_ups > 0 ? (
                         <StatusBadge value="OVERDUE" label={`${c.overdue_follow_ups}`} />
                       ) : (
-                        0
+                        <span style={{ color: "var(--text-disabled)" }}>0</span>
                       )}
                     </td>
                     <td className="tabular">{c.unattended_enquiries}</td>
-                    <td className="tabular" style={{ fontWeight: 600, color: "var(--blue)" }}>
-                      {c.conversion_rate ?? rate}%
+                    <td>
+                      <div className="conv-cell">
+                        <div className="conv-mini-track" aria-hidden="true">
+                          <div
+                            className="conv-mini-fill"
+                            style={{ width: `${Math.min(100, Number(c.conversion_rate ?? rate))}%` }}
+                          />
+                        </div>
+                        <span className="tabular conv-mini-val">{c.conversion_rate ?? rate}%</span>
+                      </div>
                     </td>
                   </tr>
                 );
@@ -217,7 +240,7 @@ export default function ManagerDashboard() {
                 <tbody>
                   {recentEnquiries.map((e) => (
                     <tr key={e.id}>
-                      <td><Link to={`/enquiries/${e.id}`}><strong>{e.enquiry_code}</strong></Link></td>
+                      <td><Link to={`/enquiries/${e.id}`} className="code-pill">{e.enquiry_code}</Link></td>
                       <td>
                         {e.student_name}
                         <div style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>{e.course_name}</div>

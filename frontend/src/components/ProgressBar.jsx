@@ -11,18 +11,21 @@ export default function ProgressBar({ items, color = "var(--blue)" }) {
         return (
           <div className="bar-row" key={item.label}>
             <div className="bar-meta">
-              <span style={{ color: "var(--text-secondary)", fontWeight: 500 }}>
+              <span style={{ color: "var(--navy)", fontWeight: 600 }}>
                 {item.label}
               </span>
               <span className="tabular" style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
-                <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>{share}%</span>
-                <strong style={{ color: "var(--text-heading)" }}>{count}</strong>
+                <span className="bar-share-pill">{share}%</span>
+                <strong style={{ color: "var(--navy)", minWidth: 18, textAlign: "right" }}>{count}</strong>
               </span>
             </div>
             <div className="bar-track">
               <div
                 className="bar-fill"
-                style={{ width: `${pct}%`, background: item.color || color }}
+                style={{
+                  width: `${pct}%`,
+                  background: item.color || (color === "var(--blue)" ? "var(--blue-gradient-sky)" : color),
+                }}
               />
             </div>
           </div>

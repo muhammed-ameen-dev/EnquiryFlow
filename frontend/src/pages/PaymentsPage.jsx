@@ -127,12 +127,12 @@ export default function PaymentsPage() {
                     <td>
                       <strong>{p.receipt_no}</strong>
                     </td>
-                    <td>{p.admission_ref}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>{p.admission_ref}</td>
                     <td>{p.student_name}</td>
                     <td>{p.course_name}</td>
                     <td>{p.method_display}</td>
-                    <td>{p.transaction_ref || "—"}</td>
-                    <td>{formatDate(p.payment_date)}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>{p.transaction_ref || "—"}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>{formatDate(p.payment_date)}</td>
                     <td>{p.recorded_by_name}</td>
                     <td className="tabular" style={{ fontWeight: 600, color: "var(--success)" }}>
                       {formatINR(p.amount)}

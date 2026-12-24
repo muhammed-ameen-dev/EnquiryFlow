@@ -25,6 +25,15 @@ function getGreeting(name) {
   return `${part}, ${name || "Director"}.`;
 }
 
+function initialsOf(name) {
+  return (name || "C")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join("");
+}
+
 export default function DirectorDashboard() {
   const { user } = useAuth();
   const [data, setData] = useState(null);
@@ -47,7 +56,7 @@ export default function DirectorDashboard() {
   }, []);
 
   if (error) return <AlertBanner type="error" message={error} />;
-  if (!data) return <div className="empty-state">Loading executive overview...</div>;
+  if (!data) return <div className="empty-state loading-state">Loading executive overview...</div>;
 
   const totalValue = Number(data.confirmed_admission_value || 0);
   const collected = Number(data.total_collected_payments || 0);
@@ -61,17 +70,25 @@ export default function DirectorDashboard() {
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">{getGreeting(user?.first_name || user?.full_name)}</h1>
-          <p className="page-subtitle">
-            Here&apos;s your institute&apos;s admission, enquiry, and fee collection overview.
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-content">
+          <div className="hero-eyebrow">
+            <span className="hero-eyebrow-dot" aria-hidden="true" />
+            Executive Overview • Read-Only
+          </div>
+          <h1 className="dashboard-hero-title">{getGreeting(user?.first_name || user?.full_name)}</h1>
+          <p className="dashboard-hero-subtitle">
+            Monitor institute-wide enquiries, admission conversions, counsellor performance, and fee collections.
           </p>
         </div>
-        <span className="badge badge-blue">
-          <span className="badge-dot" aria-hidden="true" />
-          Read-Only Executive View
-        </span>
+        <div className="dashboard-hero-actions">
+          <Link to="/payments" className="btn hero-btn-ghost">
+            Fee Ledger
+          </Link>
+          <Link to="/enquiries" className="btn hero-btn-white">
+            Explore Enquiries →
+          </Link>
+        </div>
       </div>
 
       <div className="stats-grid">
@@ -80,6 +97,7 @@ export default function DirectorDashboard() {
           value={data.total_enquiries}
           hint={`${openPipeline} currently active`}
           accent="primary"
+          featured
           icon={I.users}
         />
         <StatCard
@@ -217,13 +235,18 @@ export default function DirectorDashboard() {
               {data.counsellor_performance.map((c) => (
                 <tr key={c.id}>
                   <td>
-                    <strong style={{ color: "var(--navy)" }}>{c.full_name}</strong>
-                    <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>{c.username}</div>
+                    <div className="table-person">
+                      <span className="ef-avatar-sm" aria-hidden="true">{initialsOf(c.full_name)}</span>
+                      <div>
+                        <strong style={{ color: "var(--navy)" }}>{c.full_name}</strong>
+                        <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>{c.username}</div>
+                      </div>
+                    </div>
                   </td>
                   <td>
                     <StatusBadge value={c.is_active ? "ACTIVE" : "INACTIVE"} />
                   </td>
-                  <td className="tabular">{c.total_enquiries}</td>
+                  <td className="tabular" style={{ fontWeight: 600 }}>{c.total_enquiries}</td>
                   <td className="tabular">{c.open_enquiries}</td>
                   <td className="tabular">
                     <strong style={{ color: "var(--green-dark)" }}>{c.confirmed_admissions}</strong>
@@ -232,13 +255,21 @@ export default function DirectorDashboard() {
                     {c.overdue_follow_ups > 0 ? (
                       <StatusBadge value="OVERDUE" label={`${c.overdue_follow_ups}`} />
                     ) : (
-                      0
+                      <span style={{ color: "var(--text-disabled)" }}>0</span>
                     )}
                   </td>
                   <td className="tabular">{c.pending_follow_ups}</td>
                   <td className="tabular">{c.unattended_enquiries}</td>
-                  <td className="tabular" style={{ fontWeight: 600, color: "var(--blue)" }}>
-                    {c.conversion_rate}%
+                  <td>
+                    <div className="conv-cell">
+                      <div className="conv-mini-track" aria-hidden="true">
+                        <div
+                          className="conv-mini-fill"
+                          style={{ width: `${Math.min(100, Number(c.conversion_rate || 0))}%` }}
+                        />
+                      </div>
+                      <span className="tabular conv-mini-val">{c.conversion_rate}%</span>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -276,7 +307,7 @@ export default function DirectorDashboard() {
                   {recentEnquiries.map((e) => (
                     <tr key={e.id}>
                       <td>
-                        <Link to={`/enquiries/${e.id}`}><strong>{e.enquiry_code}</strong></Link>
+                        <Link to={`/enquiries/${e.id}`} className="code-pill">{e.enquiry_code}</Link>
                       </td>
                       <td>
                         {e.student_name}
@@ -322,7 +353,7 @@ export default function DirectorDashboard() {
                 <tbody>
                   {recentAdmissions.map((a) => (
                     <tr key={a.id}>
-                      <td><strong>{a.admission_ref}</strong></td>
+                      <td><span className="code-pill code-pill--navy">{a.admission_ref}</span></td>
                       <td>
                         {a.student_name}
                         <div style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>{a.course_name}</div>
