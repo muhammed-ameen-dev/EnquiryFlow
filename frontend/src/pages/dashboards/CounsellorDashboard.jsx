@@ -49,11 +49,34 @@ export default function CounsellorDashboard() {
       </div>
 
       <div className="stats-grid">
-        <StatCard label="My Enquiries" value={data.my_assigned} hint="Assigned to you" icon={I.lead} />
-        <StatCard label="New Leads" value={data.my_new} hint="Needs first contact" accent="neutral" icon={I.lead} />
-        <StatCard label="Interested" value={data.my_interested} hint="Ready for conversion" accent="warning" icon={I.star} />
-        <StatCard label="Follow-ups Due" value={data.upcoming_follow_ups_count + data.overdue_follow_ups_count} hint={`${data.overdue_follow_ups_count} overdue`} accent={data.overdue_follow_ups_count > 0 ? "danger" : "teal"} icon={I.clock} />
-        <StatCard label="Confirmed Admissions" value={data.my_confirmed} accent="success" icon={I.check} />
+        <StatCard
+          label="Assigned Enquiries"
+          value={data.my_assigned}
+          hint={`${data.my_new} new • ${data.my_interested} interested`}
+          accent="primary"
+          icon={I.lead}
+        />
+        <StatCard
+          label="Interested Leads"
+          value={data.my_interested}
+          hint="Ready for conversion"
+          accent="purple"
+          icon={I.star}
+        />
+        <StatCard
+          label="Follow-ups Due"
+          value={data.upcoming_follow_ups_count + data.overdue_follow_ups_count}
+          hint={`${data.overdue_follow_ups_count} overdue • ${data.upcoming_follow_ups_count} upcoming`}
+          accent={data.overdue_follow_ups_count > 0 ? "danger" : "warning"}
+          icon={I.clock}
+        />
+        <StatCard
+          label="Confirmed Admissions"
+          value={data.my_confirmed}
+          hint="Successfully converted"
+          accent="success"
+          icon={I.check}
+        />
       </div>
 
       <div className="grid-2">

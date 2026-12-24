@@ -1,4 +1,4 @@
-export default function ProgressBar({ items, color = "var(--forest)" }) {
+export default function ProgressBar({ items, color = "var(--grad-blue)" }) {
   const maxVal = Math.max(1, ...items.map((item) => item.count || 0));
   const total = items.reduce((sum, item) => sum + (item.count || 0), 0);
 
@@ -16,7 +16,7 @@ export default function ProgressBar({ items, color = "var(--forest)" }) {
               </span>
               <span className="tabular" style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
                 <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>{share}%</span>
-                <strong style={{ color: "var(--text-primary)" }}>{count}</strong>
+                <strong style={{ color: "var(--text-heading)" }}>{count}</strong>
               </span>
             </div>
             <div className="bar-track">

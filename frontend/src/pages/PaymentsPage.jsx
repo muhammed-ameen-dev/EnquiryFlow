@@ -51,7 +51,7 @@ export default function PaymentsPage() {
           </p>
         </div>
         <div className="header-actions">
-          <span className="badge badge-slate">
+          <span className="badge badge-blue">
             {loading ? "…" : `${payments.length} payment${payments.length === 1 ? "" : "s"}`}
           </span>
           <span className="badge badge-success" style={{ fontSize: 13, padding: "6px 12px" }}>

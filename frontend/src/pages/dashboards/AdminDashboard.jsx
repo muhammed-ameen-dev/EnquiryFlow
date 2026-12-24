@@ -62,7 +62,7 @@ export default function AdminDashboard() {
           label="Courses"
           value={data.total_courses}
           hint={`${data.active_courses} active in enquiry forms`}
-          accent="teal"
+          accent="purple"
           icon={I.book}
         />
         <StatCard
@@ -90,7 +90,7 @@ export default function AdminDashboard() {
             </div>
           </div>
           <div className="card-body">
-            <ProgressBar items={data.role_counts} color="var(--forest)" />
+            <ProgressBar items={data.role_counts} color="var(--grad-purple)" />
           </div>
         </div>
 
@@ -104,11 +104,11 @@ export default function AdminDashboard() {
           <div className="card-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <Link to="/users" className="quick-action-row">
               <span>Create or manage staff &amp; counsellor accounts</span>
-              <span style={{ color: "var(--forest)" }}>→</span>
+              <span style={{ color: "var(--blue-light)" }}>→</span>
             </Link>
             <Link to="/courses" className="quick-action-row">
               <span>Add or edit courses, fees, duration &amp; status</span>
-              <span style={{ color: "var(--forest)" }}>→</span>
+              <span style={{ color: "var(--blue-light)" }}>→</span>
             </Link>
             <Link to="/enquiries?unassigned=true" className="quick-action-row">
               <span>Assign unassigned enquiries</span>
@@ -116,7 +116,7 @@ export default function AdminDashboard() {
             </Link>
             <Link to="/enquiries?unattended=true" className="quick-action-row">
               <span>Inspect unattended enquiries</span>
-              <span className="badge badge-terracotta">{data.unattended_enquiries}</span>
+              <span className="badge badge-danger">{data.unattended_enquiries}</span>
             </Link>
           </div>
         </div>

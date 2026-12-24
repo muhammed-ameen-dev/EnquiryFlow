@@ -55,17 +55,16 @@ export default function LoginPage() {
 
   return (
     <div className="login-page">
-      {/* Editorial Forest Brand Panel */}
       <section className="login-brand-panel" aria-label="EnquiryFlow overview">
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div className="brand-mark" style={{ width: 42, height: 42, fontSize: 15 }}>
             EF
           </div>
           <div>
-            <div style={{ fontSize: 18, fontWeight: 700, color: "#f7f8f5", letterSpacing: "-0.01em" }}>
+            <div style={{ fontSize: 18, fontWeight: 700, color: "var(--text-heading)", letterSpacing: "-0.015em" }}>
               EnquiryFlow
             </div>
-            <div style={{ fontSize: 12, color: "#9eb0a2" }}>
+            <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
               Coaching Institute Enquiry &amp; Admission CRM
             </div>
           </div>
@@ -73,64 +72,63 @@ export default function LoginPage() {
 
         <div style={{ margin: "40px 0" }}>
           <h1 className="login-brand-headline">
-            Every enquiry tracked. Every follow-up kept.
+            Precision pipeline control for modern coaching institutes.
           </h1>
           <p className="login-brand-copy">
-            One calm, centralised workspace helping your admissions team turn walk-in and phone
-            enquiries into confirmed admissions—with live fee and conversion visibility.
+            Centralise walk-in and phone enquiries, prevent missed follow-ups across all four
+            counsellors, and monitor real-time admission conversions and fee collections.
           </p>
 
           <div className="login-pillars">
             <div className="login-pillar">
               <span className="login-pillar-accent" aria-hidden="true" />
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: "#f7f8f5" }}>
-                  Centralised Pipeline
+                <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--text-heading)" }}>
+                  Role-Based Staff Workspaces
                 </div>
-                <div style={{ fontSize: 12.5, color: "#a8b9a7" }}>
-                  Replace paper notes with structured ownership across all four counsellors.
-                </div>
-              </div>
-            </div>
-            <div className="login-pillar">
-              <span className="login-pillar-accent" aria-hidden="true" />
-              <div>
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: "#f7f8f5" }}>
-                  Disciplined Follow-ups
-                </div>
-                <div style={{ fontSize: 12.5, color: "#a8b9a7" }}>
-                  Track upcoming and overdue callbacks so interested parents never go cold.
+                <div style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>
+                  Dedicated dashboards for Director, Admin, Manager, Counsellors &amp; Accounts.
                 </div>
               </div>
             </div>
             <div className="login-pillar">
-              <span className="login-pillar-accent" aria-hidden="true" />
+              <span className="login-pillar-accent" style={{ background: "var(--grad-purple)" }} aria-hidden="true" />
               <div>
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: "#f7f8f5" }}>
-                  Clear Financial Oversight
+                <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--text-heading)" }}>
+                  Disciplined Follow-up Tracking
                 </div>
-                <div style={{ fontSize: 12.5, color: "#a8b9a7" }}>
-                  Keep Admission Value, Collected Payments, and Outstanding Fees distinct.
+                <div style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>
+                  Surface overdue callbacks, unattended leads, and interaction history instantly.
+                </div>
+              </div>
+            </div>
+            <div className="login-pillar">
+              <span className="login-pillar-accent" style={{ background: "var(--green)" }} aria-hidden="true" />
+              <div>
+                <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--text-heading)" }}>
+                  Accurate Fee &amp; Conversion Ledger
+                </div>
+                <div style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>
+                  Snapshotted course fees, partial payments, and instant printable receipts.
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div style={{ fontSize: 12, color: "#8ea093" }}>
-          Internal Staff Portal • Role-Based Access Control
+        <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
+          Internal Staff Portal • Server-Side Role-Based Access Control
         </div>
       </section>
 
-      {/* Clean Ivory Sign-in Panel */}
       <section className="login-form-panel">
         <div className="login-card">
           <div className="login-form-box">
-            <h2 style={{ margin: "0 0 6px", fontSize: 22, fontWeight: 700, letterSpacing: "-0.02em" }}>
+            <h2 style={{ margin: "0 0 6px", fontSize: 22, fontWeight: 700, color: "var(--text-heading)", letterSpacing: "-0.02em" }}>
               Staff Sign In
             </h2>
-            <p style={{ margin: "0 0 22px", fontSize: 13.5, color: "var(--text-muted)" }}>
-              Sign in with your institute account to access your workspace.
+            <p style={{ margin: "0 0 22px", fontSize: 13.5, color: "var(--text-secondary)" }}>
+              Sign in with your institute staff credentials to continue.
             </p>
 
             <AlertBanner type="error" message={error} onClose={() => setError("")} />
@@ -182,7 +180,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 className="btn btn-primary"
-                style={{ marginTop: 4, padding: "11px 16px", fontSize: 14 }}
+                style={{ marginTop: 4, height: 42, fontSize: 14 }}
                 disabled={submitting}
               >
                 {submitting ? "Signing in..." : "Sign in to EnquiryFlow"}
@@ -190,7 +188,6 @@ export default function LoginPage() {
             </form>
           </div>
 
-          {/* Discreet Demo Staff Access Panel (no public signup) */}
           <div className="demo-drawer">
             <button
               type="button"
@@ -206,9 +203,8 @@ export default function LoginPage() {
 
             {demoOpen && (
               <div className="demo-drawer-body">
-                <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 4 }}>
-                  Local prototype password for all demo accounts:{" "}
-                  <code style={{ color: "var(--forest)", fontWeight: 600 }}>Demo@123</code>
+                <div style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 4 }}>
+                  Password for all seeded accounts: <code>Demo@123</code>
                 </div>
                 <table className="demo-table">
                   <thead>
@@ -222,10 +218,8 @@ export default function LoginPage() {
                   <tbody>
                     {DEMO_ACCOUNTS.map((acc) => (
                       <tr key={acc.username}>
-                        <td>
-                          <code>{acc.username}</code>
-                        </td>
-                        <td style={{ fontWeight: 500 }}>{acc.role}</td>
+                        <td><code>{acc.username}</code></td>
+                        <td style={{ fontWeight: 500, color: "var(--text-heading)" }}>{acc.role}</td>
                         <td style={{ color: "var(--text-muted)" }}>{acc.scope}</td>
                         <td style={{ textAlign: "right" }}>
                           <button

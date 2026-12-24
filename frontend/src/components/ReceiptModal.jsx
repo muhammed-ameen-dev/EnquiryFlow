@@ -31,7 +31,7 @@ export default function ReceiptModal({ payment, onClose }) {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "flex-start",
-            borderBottom: "2px solid var(--forest-charcoal)",
+            borderBottom: "2px solid var(--border-active)",
             paddingBottom: 16,
             marginBottom: 18,
             gap: 12,
@@ -42,7 +42,7 @@ export default function ReceiptModal({ payment, onClose }) {
               EF
             </div>
             <div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: "var(--forest-charcoal)" }}>
+              <div style={{ fontSize: 18, fontWeight: 700, color: "var(--text-heading)" }}>
                 EnquiryFlow
               </div>
               <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
@@ -54,7 +54,7 @@ export default function ReceiptModal({ payment, onClose }) {
             <div style={{ fontSize: 10.5, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700 }}>
               Receipt No
             </div>
-            <strong className="tabular" style={{ fontSize: 15, color: "var(--forest-charcoal)" }}>
+            <strong className="tabular" style={{ fontSize: 15, color: "var(--text-heading)" }}>
               {payment.receipt_no}
             </strong>
           </div>
@@ -89,8 +89,8 @@ export default function ReceiptModal({ payment, onClose }) {
 
         <div
           style={{
-            background: "var(--forest-soft)",
-            border: "1px solid var(--status-forest-border)",
+            background: "var(--green-soft)",
+            border: "1px solid var(--green-border)",
             borderRadius: 10,
             padding: "16px 18px",
             display: "flex",
@@ -99,10 +99,10 @@ export default function ReceiptModal({ payment, onClose }) {
             marginBottom: 14,
           }}
         >
-          <span style={{ fontWeight: 600, color: "var(--forest-charcoal)" }}>
+          <span style={{ fontWeight: 600, color: "var(--text-heading)" }}>
             Amount Received
           </span>
-          <strong className="tabular" style={{ fontSize: 22, color: "var(--forest)" }}>
+          <strong className="tabular" style={{ fontSize: 22, color: "var(--green)" }}>
             {formatINR(payment.amount)}
           </strong>
         </div>

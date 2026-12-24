@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import AlertBanner from "../../components/AlertBanner";
+import PipelineBarChart from "../../components/PipelineBarChart";
 import StatCard from "../../components/StatCard";
 import StatusBadge from "../../components/StatusBadge";
 import { dashboardAPI } from "../../services/endpoints";
 import { getApiErrorMessage } from "../../utils/formatters";
 
 const PIPELINE_ORDER = [
-  { key: "NEW", label: "New", color: "var(--status-slate)" },
-  { key: "CONTACTED", label: "Contacted", color: "var(--status-teal)" },
-  { key: "FOLLOW_UP_REQUIRED", label: "Follow-up Req.", color: "var(--copper)" },
-  { key: "INTERESTED", label: "Interested", color: "var(--status-green)" },
-  { key: "ADMISSION_CONFIRMED", label: "Confirmed", color: "var(--forest)" },
+  { key: "NEW", label: "New", color: "#3B82F6" },
+  { key: "CONTACTED", label: "Contacted", color: "#22D3EE" },
+  { key: "FOLLOW_UP_REQUIRED", label: "Follow-up Req.", color: "#FBBF24" },
+  { key: "INTERESTED", label: "Interested", color: "#8B5CF6" },
+  { key: "ADMISSION_CONFIRMED", label: "Confirmed", color: "#34D399" },
 ];
 
 const I = {
@@ -58,7 +59,13 @@ export default function ManagerDashboard() {
       </div>
 
       <div className="stats-grid">
-        <StatCard label="Team Enquiries" value={data.team_enquiries} hint={`${data.confirmed_admissions} confirmed`} icon={I.team} />
+        <StatCard
+          label="Team Enquiries"
+          value={data.team_enquiries}
+          hint={`${data.confirmed_admissions} confirmed admissions`}
+          accent="primary"
+          icon={I.team}
+        />
         <StatCard
           label="Unassigned Enquiries"
           value={data.unassigned_enquiries}
@@ -69,35 +76,69 @@ export default function ManagerDashboard() {
         <StatCard
           label="Overdue Follow-ups"
           value={data.overdue_follow_ups}
-          hint={`${data.pending_follow_ups} total pending`}
+          hint={`${data.pending_follow_ups} pending • ${data.unattended_enquiries} unattended`}
           accent={data.overdue_follow_ups > 0 ? "danger" : "success"}
-          icon={I.alert}
-        />
-        <StatCard
-          label="Unattended Leads"
-          value={data.unattended_enquiries}
-          hint="Stale NEW (>24h) or overdue"
-          accent={data.unattended_enquiries > 0 ? "danger" : "success"}
           icon={I.alert}
         />
         <StatCard
           label="Conversion Rate"
           value={`${data.conversion_rate}%`}
           hint="Confirmed ÷ Team Enquiries"
-          accent="teal"
+          accent="purple"
           icon={I.trend}
         />
+      </div>
+
+      <div className="grid-2">
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <h2 className="card-title">Enquiry Pipeline Overview</h2>
+              <div className="card-caption">Live team distribution across all enquiry statuses</div>
+            </div>
+            <Link to="/enquiries" className="btn btn-secondary btn-sm">
+              All Enquiries
+            </Link>
+          </div>
+          <div className="card-body">
+            <PipelineBarChart items={data.status_breakdown} />
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <h2 className="card-title">Priority Actions</h2>
+              <div className="card-caption">Jump directly to queues needing supervision</div>
+            </div>
+          </div>
+          <div className="card-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <Link to="/enquiries?unassigned=true" className="quick-action-row">
+              <span>Assign unassigned enquiries</span>
+              <span className="badge badge-warning tabular">{data.unassigned_enquiries}</span>
+            </Link>
+            <Link to="/follow-ups?bucket=overdue" className="quick-action-row">
+              <span>Review overdue follow-ups</span>
+              <span className="badge badge-danger tabular">{data.overdue_follow_ups}</span>
+            </Link>
+            <Link to="/enquiries?unattended=true" className="quick-action-row">
+              <span>Reassign unattended leads</span>
+              <span className="badge badge-danger tabular">{data.unattended_enquiries}</span>
+            </Link>
+            <Link to="/admissions" className="quick-action-row">
+              <span>Inspect confirmed admissions</span>
+              <span className="badge badge-success tabular">{data.confirmed_admissions}</span>
+            </Link>
+          </div>
+        </div>
       </div>
 
       <div className="card" style={{ marginBottom: 20 }}>
         <div className="card-header">
           <div>
-            <h2 className="card-title">Enquiry Pipeline</h2>
-            <div className="card-caption">Live team progress across core conversion stages</div>
+            <h2 className="card-title">Active Funnel Stages</h2>
+            <div className="card-caption">Core progression from new enquiry to confirmed admission</div>
           </div>
-          <Link to="/enquiries" className="btn btn-secondary btn-sm">
-            Open All Enquiries
-          </Link>
         </div>
         <div className="card-body">
           <div className="funnel-grid">
@@ -120,28 +161,32 @@ export default function ManagerDashboard() {
         </div>
       </div>
 
-      <div className="grid-2">
-        <div className="card">
-          <div className="card-header">
-            <div>
-              <h2 className="card-title">Counsellor Workload</h2>
-              <div className="card-caption">Click any counsellor name to view their enquiries</div>
-            </div>
+      <div className="card">
+        <div className="card-header">
+          <div>
+            <h2 className="card-title">Counsellor Workload</h2>
+            <div className="card-caption">Click any counsellor name to view their assigned enquiries</div>
           </div>
-          <div className="table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Counsellor</th>
-                  <th>Assigned</th>
-                  <th>Open</th>
-                  <th>Confirmed</th>
-                  <th>Overdue</th>
-                  <th>Unattended</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.counsellor_workload.map((c) => (
+        </div>
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Counsellor</th>
+                <th>Assigned Enquiries</th>
+                <th>Open Enquiries</th>
+                <th>Confirmed Admissions</th>
+                <th>Overdue Follow-ups</th>
+                <th>Unattended</th>
+                <th>Conversion Rate</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.counsellor_workload.map((c) => {
+                const rate = c.total_enquiries > 0
+                  ? Math.round((c.confirmed_admissions / c.total_enquiries) * 100)
+                  : 0;
+                return (
                   <tr key={c.id}>
                     <td>
                       <Link to={`/enquiries?assigned_counsellor=${c.id}`}>
@@ -150,7 +195,7 @@ export default function ManagerDashboard() {
                     </td>
                     <td className="tabular">{c.total_enquiries}</td>
                     <td className="tabular">{c.open_enquiries}</td>
-                    <td className="tabular" style={{ color: "var(--forest)", fontWeight: 700 }}>
+                    <td className="tabular" style={{ color: "var(--green)", fontWeight: 700 }}>
                       {c.confirmed_admissions}
                     </td>
                     <td className="tabular">
@@ -161,38 +206,14 @@ export default function ManagerDashboard() {
                       )}
                     </td>
                     <td className="tabular">{c.unattended_enquiries}</td>
+                    <td className="tabular" style={{ fontWeight: 600, color: "var(--blue-light)" }}>
+                      {c.conversion_rate ?? rate}%
+                    </td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="card">
-          <div className="card-header">
-            <div>
-              <h2 className="card-title">Priority Actions</h2>
-              <div className="card-caption">Jump directly to queues needing attention</div>
-            </div>
-          </div>
-          <div className="card-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <Link to="/enquiries?unassigned=true" className="quick-action-row">
-              <span>Assign unassigned enquiries</span>
-              <span className="badge badge-warning">{data.unassigned_enquiries}</span>
-            </Link>
-            <Link to="/follow-ups?bucket=overdue" className="quick-action-row">
-              <span>Review overdue follow-ups</span>
-              <span className="badge badge-danger">{data.overdue_follow_ups}</span>
-            </Link>
-            <Link to="/enquiries?unattended=true" className="quick-action-row">
-              <span>Reassign unattended leads</span>
-              <span className="badge badge-terracotta">{data.unattended_enquiries}</span>
-            </Link>
-            <Link to="/admissions" className="quick-action-row">
-              <span>Inspect confirmed admissions</span>
-              <span className="badge badge-success">{data.confirmed_admissions}</span>
-            </Link>
-          </div>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

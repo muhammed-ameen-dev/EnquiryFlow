@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { ROLE_HOME } from "../utils/formatters";
@@ -72,6 +72,11 @@ const ICONS = {
       <line x1="21" y1="12" x2="9" y2="12" />
     </svg>
   ),
+  chevron: (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="6 9 12 15 18 9" />
+    </svg>
+  ),
 };
 
 function getInitials(name) {
@@ -88,7 +93,7 @@ function getPageLabel(pathname, role) {
   if (pathname.startsWith("/dashboard/director")) return { group: "Overview", label: "Director Dashboard" };
   if (pathname.startsWith("/dashboard/admin")) return { group: "Overview", label: "Admin Console" };
   if (pathname.startsWith("/dashboard/manager")) return { group: "Overview", label: "Team Performance" };
-  if (pathname.startsWith("/dashboard/counsellor")) return { group: "Overview", label: "My Workspace" };
+  if (pathname.startsWith("/dashboard/counsellor")) return { group: "Overview", label: "Counsellor Workspace" };
   if (pathname.startsWith("/dashboard/accounts")) return { group: "Overview", label: "Accounts & Fees" };
   if (pathname.startsWith("/enquiries/")) return { group: "CRM Pipeline", label: "Enquiry Details" };
   if (pathname === "/enquiries") return { group: "CRM Pipeline", label: role === "COUNSELLOR" ? "My Enquiries" : "Enquiries" };
@@ -142,11 +147,24 @@ export default function AppLayout({ children }) {
   const { pathname } = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const onDocClick = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, []);
 
   const navItems = buildNavItems(user?.role);
   const crumb = getPageLabel(pathname, user?.role);
 
   const handleLogout = async () => {
+    setMenuOpen(false);
     await logout();
     navigate("/login", { replace: true });
   };
@@ -163,7 +181,7 @@ export default function AppLayout({ children }) {
           <div className="brand-mark">EF</div>
           <div className="brand-text">
             <div className="brand-title">EnquiryFlow</div>
-            <div className="brand-subtitle">Institute Admission CRM</div>
+            <div className="brand-subtitle">Institute CRM</div>
           </div>
         </div>
 
@@ -224,16 +242,42 @@ export default function AppLayout({ children }) {
           </div>
 
           <div className="topbar-right">
-            <div className="topbar-user-pill">
-              <span className="topbar-user-dot" aria-hidden="true">
-                {getInitials(user?.full_name)}
-              </span>
-              <span className="topbar-user-name">{user?.role_display}</span>
+            <div className="profile-menu-wrap" ref={menuRef}>
+              <button
+                type="button"
+                className="topbar-user-pill"
+                onClick={() => setMenuOpen((o) => !o)}
+                aria-expanded={menuOpen}
+              >
+                <span className="topbar-user-dot" aria-hidden="true">
+                  {getInitials(user?.full_name)}
+                </span>
+                <span className="topbar-user-name">{user?.full_name}</span>
+                {ICONS.chevron}
+              </button>
+
+              {menuOpen && (
+                <div className="profile-dropdown" role="menu">
+                  <div className="profile-dropdown-meta">
+                    <div style={{ fontWeight: 600, color: "var(--text-heading)", fontSize: 13 }}>
+                      {user?.full_name}
+                    </div>
+                    <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}>
+                      {user?.role_display} • <code>{user?.username}</code>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="profile-dropdown-item"
+                    role="menuitem"
+                    onClick={handleLogout}
+                  >
+                    {ICONS.logout}
+                    <span>Sign out</span>
+                  </button>
+                </div>
+              )}
             </div>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={handleLogout}>
-              {ICONS.logout}
-              <span>Sign out</span>
-            </button>
           </div>
         </header>
 

@@ -52,7 +52,7 @@ export default function AccountsDashboard() {
           label="Total Admission Value"
           value={formatINR(data.confirmed_admission_value)}
           hint={`${data.confirmed_admissions_count} confirmed admissions`}
-          accent="neutral"
+          accent="primary"
           icon={I.card}
         />
         <StatCard
@@ -144,7 +144,7 @@ export default function AccountsDashboard() {
                     <td>{p.course_name}</td>
                     <td>{p.method_display}</td>
                     <td>{formatDate(p.payment_date)}</td>
-                    <td className="tabular" style={{ fontWeight: 700, color: "var(--forest)" }}>
+                    <td className="tabular" style={{ fontWeight: 700, color: "var(--green)" }}>
                       {formatINR(p.amount)}
                     </td>
                     <td>
