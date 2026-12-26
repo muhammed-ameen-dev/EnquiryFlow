@@ -1,6 +1,7 @@
 import importlib.util
 import os
 from pathlib import Path
+from corsheaders.defaults import default_headers, default_methods
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
@@ -134,6 +135,9 @@ CORS_ALLOWED_ORIGINS = [
     for origin in os.getenv("CORS_ALLOWED_ORIGINS", _default_cors).split(",")
     if origin.strip()
 ]
+CORS_ALLOW_CREDENTIALS = False
+CORS_ALLOW_METHODS = list(default_methods)
+CORS_ALLOW_HEADERS = list(dict.fromkeys([*default_headers, "authorization"]))
 
 CSRF_TRUSTED_ORIGINS = [
     origin.strip().rstrip("/")
