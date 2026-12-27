@@ -90,7 +90,7 @@ if DATABASE_URL:
             default=DATABASE_URL,
             conn_max_age=600,
             conn_health_checks=True,
-            ssl_require=not DEBUG,
+            ssl_require=os.getenv("DB_SSL_REQUIRE", "False").lower() in ("true", "1", "yes"),
         )
     }
 else:
@@ -129,19 +129,24 @@ if HAS_WHITENOISE:
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-_default_cors = "http://localhost:5173,http://127.0.0.1:5173" if DEBUG else ""
+_default_cors = (
+    "http://localhost:5173,http://127.0.0.1:5173"
+    if DEBUG
+    else "https://enquiry-flow-mu.vercel.app"
+)
 CORS_ALLOWED_ORIGINS = [
     origin.strip().rstrip("/")
-    for origin in os.getenv("CORS_ALLOWED_ORIGINS", _default_cors).split(",")
+    for origin in (os.getenv("CORS_ALLOWED_ORIGINS") or _default_cors).split(",")
     if origin.strip()
 ]
 CORS_ALLOW_CREDENTIALS = False
 CORS_ALLOW_METHODS = list(default_methods)
 CORS_ALLOW_HEADERS = list(dict.fromkeys([*default_headers, "authorization"]))
 
+_default_csrf = "" if DEBUG else "https://enquiry-flow-mu.vercel.app"
 CSRF_TRUSTED_ORIGINS = [
     origin.strip().rstrip("/")
-    for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
+    for origin in (os.getenv("CSRF_TRUSTED_ORIGINS") or _default_csrf).split(",")
     if origin.strip()
 ]
 if RENDER_EXTERNAL_HOSTNAME:
